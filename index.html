@@ -1,0 +1,2522 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="theme-color" content="#14233b" />
+<title>PT. Pridhana Eka — Sparepart Monitoring Portal</title>
+<link rel="icon" href="logo.png" />
+<link rel="manifest" href="manifest.webmanifest" />
+<link rel="apple-touch-icon" href="apple-touch-icon.png" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-title" content="Pridhana Sparepart" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="format-detection" content="telephone=no" />
+<meta name="description" content="Portal pemantauan sparepart PT. Pridhana Eka: PO, gudang, dokumen, pengiriman, invoice &amp; penagihan." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+  // Terapkan tema sebelum render agar tidak berkedip
+  (function () {
+    try {
+      var t = localStorage.getItem('sp_theme');
+      if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+      document.documentElement.setAttribute('data-theme', t);
+    } catch (e) { document.documentElement.setAttribute('data-theme', 'light'); }
+  })();
+</script>
+<style>
+/* ============ Design tokens ============ */
+:root{
+  --bg:#f5f2ea; --surface:#ffffff; --surface-2:#faf8f3; --ink:#14233b; --ink-2:#3b4a63; --muted:#6b7790;
+  --line:#e7e2d6; --line-2:#efebe0;
+  --navy:#101c31; --navy-2:#182744; --gold:#b08a43; --gold-2:#c9a45c; --gold-soft:#f5ecd6; --gold-ink:#7a5d22;
+  --shadow-sm:0 1px 2px rgba(20,35,59,.06),0 1px 1px rgba(20,35,59,.04);
+  --shadow:0 8px 24px -8px rgba(20,35,59,.18),0 2px 6px rgba(20,35,59,.06);
+  --shadow-lg:0 30px 60px -20px rgba(10,20,40,.45);
+  --radius:16px; --radius-sm:11px;
+  --font:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+  --mono:'IBM Plex Mono',ui-monospace,SFMono-Regular,Menlo,monospace;
+  --focus:0 0 0 3px rgba(176,138,67,.35);
+}
+[data-theme="dark"]{
+  --bg:#0a1220; --surface:#121e34; --surface-2:#0f1a2e; --ink:#e9edf5; --ink-2:#b7c1d4; --muted:#8190ab;
+  --line:#22314d; --line-2:#1a2842; --gold:#d4b06a; --gold-2:#e2c383; --gold-soft:#2a2414; --gold-ink:#e6c987;
+  --shadow-sm:0 1px 2px rgba(0,0,0,.4); --shadow:0 12px 30px -10px rgba(0,0,0,.6); --shadow-lg:0 30px 60px -20px rgba(0,0,0,.8);
+  --focus:0 0 0 3px rgba(212,176,106,.35);
+}
+/* tone → warna status (bg transparan agar cocok di dua tema) */
+.tone-slate{--t:#52607a;--tb:rgba(82,96,122,.12)}
+.tone-red{--t:#c23a32;--tb:rgba(194,58,50,.11)}
+.tone-blue{--t:#1f62c4;--tb:rgba(31,98,196,.11)}
+.tone-indigo{--t:#4a49c9;--tb:rgba(74,73,201,.11)}
+.tone-violet{--t:#7b3fc4;--tb:rgba(123,63,196,.11)}
+.tone-cyan{--t:#0b7f99;--tb:rgba(11,127,153,.11)}
+.tone-teal{--t:#0d8a72;--tb:rgba(13,138,114,.11)}
+.tone-amber{--t:#a96a00;--tb:rgba(217,142,0,.14)}
+.tone-orange{--t:#c4510f;--tb:rgba(224,95,20,.12)}
+.tone-green{--t:#1a8a4a;--tb:rgba(26,138,74,.12)}
+[data-theme="dark"] .tone-slate{--t:#a5b2cb}
+[data-theme="dark"] .tone-red{--t:#ff8a80}
+[data-theme="dark"] .tone-blue{--t:#7fb2ff}
+[data-theme="dark"] .tone-indigo{--t:#a3a2ff}
+[data-theme="dark"] .tone-violet{--t:#c7a0ff}
+[data-theme="dark"] .tone-cyan{--t:#62d4ee}
+[data-theme="dark"] .tone-teal{--t:#5fe0c3}
+[data-theme="dark"] .tone-amber{--t:#ffc65c}
+[data-theme="dark"] .tone-orange{--t:#ffa069}
+[data-theme="dark"] .tone-green{--t:#6fe0a0}
+
+/* ============ Base ============ */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+body.lock{overflow:hidden}
+[hidden]{display:none!important}
+h1,h2,h3,h4,p{margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.mono{font-family:var(--mono);letter-spacing:-.01em}
+.ic{width:18px;height:18px;flex:none;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ic.sm{width:15px;height:15px}.ic.lg{width:22px;height:22px}
+:focus-visible{outline:none;box-shadow:var(--focus)}
+
+/* ============ Form controls ============ */
+.field{display:flex;flex-direction:column;gap:6px;min-width:0}
+.field>label,.lbl{font-size:12px;font-weight:700;color:var(--ink-2)}
+.input,.select{width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:var(--radius-sm);background:var(--surface);transition:border-color .15s,box-shadow .15s}
+.input::placeholder{color:var(--muted);opacity:.8}
+.input:hover,.select:hover{border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.input:focus,.select:focus{outline:none;border-color:var(--gold);box-shadow:var(--focus)}
+.input.sm{padding:8px 10px;font-size:13px}
+.input-wrap{position:relative}
+.input-wrap .input{padding-left:38px}
+.input-wrap>.ic{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+.input-wrap .toggle-eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;padding:8px;color:var(--muted);border-radius:8px}
+.input-wrap .toggle-eye:hover{color:var(--ink)}
+.hint{font-size:12px;color:var(--muted)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;border-radius:var(--radius-sm);border:1px solid transparent;font-weight:700;font-size:13px;line-height:1.2;white-space:nowrap;transition:transform .1s,background .15s,box-shadow .15s,border-color .15s;position:relative}
+.btn:active{transform:translateY(1px)}
+.btn:disabled{opacity:.6;cursor:not-allowed}
+.btn-primary{background:var(--navy);color:#fff;box-shadow:var(--shadow-sm)}
+.btn-primary:hover:not(:disabled){background:var(--navy-2)}
+[data-theme="dark"] .btn-primary{background:var(--gold);color:#1a1405}
+[data-theme="dark"] .btn-primary:hover:not(:disabled){background:var(--gold-2)}
+.btn-gold{background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#1c1606;box-shadow:0 6px 16px -6px rgba(176,138,67,.7)}
+.btn-gold:hover:not(:disabled){filter:brightness(1.05)}
+.btn-ghost{background:var(--surface);border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover:not(:disabled){border-color:var(--gold);background:var(--surface-2)}
+.btn-success{background:#1a8a4a;color:#fff}.btn-success:hover:not(:disabled){background:#157a40}
+.btn-warn{background:#c77d00;color:#fff}.btn-warn:hover:not(:disabled){background:#b07000}
+.btn-danger{background:#c23a32;color:#fff}.btn-danger:hover:not(:disabled){background:#a92f28}
+.btn-soft-danger{background:rgba(194,58,50,.1);color:#c23a32;border-color:rgba(194,58,50,.25)}
+[data-theme="dark"] .btn-soft-danger{color:#ff8a80}
+.btn-soft-danger:hover:not(:disabled){background:rgba(194,58,50,.18)}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:9px}
+.btn-icon{padding:9px;border-radius:10px}
+.btn.busy{color:transparent!important;pointer-events:none}
+.btn.busy::after{content:"";position:absolute;width:16px;height:16px;border-radius:50%;border:2px solid rgba(255,255,255,.4);border-top-color:#fff;animation:spin .7s linear infinite}
+.btn-ghost.busy::after,.btn-soft-danger.busy::after{border-color:var(--line);border-top-color:var(--gold)}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+.badge{display:inline-flex;align-items:center;gap:6px;padding:4px 10px 4px 8px;border-radius:999px;background:var(--tb);color:var(--t);font-size:11.5px;font-weight:700;white-space:nowrap}
+.badge i{width:6px;height:6px;border-radius:50%;background:var(--t)}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 9px;border-radius:8px;background:var(--tb);color:var(--t);font-size:11.5px;font-weight:700}
+.sec[class*="tone-"]{border-top:3px solid var(--t)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow-sm)}
+
+/* ============ Login ============ */
+#loginView{min-height:100vh;display:grid;grid-template-columns:1.1fr 1fr}
+.login-art{position:relative;overflow:hidden;color:#e9edf5;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;
+  background:radial-gradient(1200px 600px at -10% -10%,rgba(201,164,92,.25),transparent 60%),radial-gradient(900px 500px at 110% 110%,rgba(80,120,200,.25),transparent 60%),linear-gradient(160deg,#0d1830,#16284a 60%,#101c31)}
+.login-art::before{content:"";position:absolute;inset:0;opacity:.5;background-image:linear-gradient(rgba(255,255,255,.04) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.04) 1px,transparent 1px);background-size:44px 44px;mask-image:radial-gradient(circle at 30% 30%,#000,transparent 75%)}
+.login-art>*{position:relative}
+.brand-row{display:flex;align-items:center;gap:14px}
+.brand-row img{width:52px;height:52px;border-radius:50%;background:#fff;padding:2px;box-shadow:0 6px 20px -6px rgba(0,0,0,.6)}
+.brand-row b{display:block;font-size:15px;letter-spacing:.14em}
+.brand-row span{font-size:12px;color:#aebbd4}
+.login-art h2{font-size:clamp(28px,3.2vw,42px);line-height:1.12;letter-spacing:-.02em;font-weight:800;max-width:16ch}
+.login-art h2 em{font-style:normal;color:var(--gold-2)}
+.login-art p.lead{margin-top:14px;color:#b9c5dc;max-width:46ch;font-size:15px}
+.flow-mini{display:flex;flex-wrap:wrap;gap:8px;margin-top:28px;max-width:520px}
+.flow-mini span{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border:1px solid rgba(255,255,255,.14);border-radius:999px;background:rgba(255,255,255,.05);font-size:12px;font-weight:600;color:#dbe4f5;backdrop-filter:blur(4px)}
+.flow-mini span b{display:grid;place-items:center;width:18px;height:18px;border-radius:50%;background:var(--gold-2);color:#2a1f05;font-size:10px}
+.login-art small{color:#8fa0bf;font-size:12px}
+.login-form-wrap{display:grid;place-items:center;padding:32px 24px;background:var(--bg)}
+.login-card{width:100%;max-width:410px}
+.login-card .logo-m{display:none;width:60px;height:60px;border-radius:50%;margin-bottom:14px}
+.login-card h1{font-size:26px;font-weight:800;letter-spacing:-.02em}
+.login-card p.sub{color:var(--muted);margin:6px 0 26px}
+.login-card form{display:grid;gap:16px}
+.alert{display:flex;gap:10px;padding:11px 13px;border-radius:var(--radius-sm);font-size:13px;font-weight:500;background:var(--tb);color:var(--t);border:1px solid color-mix(in srgb,var(--t) 25%,transparent)}
+.alert .ic{margin-top:1px}
+.alert b{font-weight:800}
+
+/* ============ App shell ============ */
+#appView{display:grid;grid-template-columns:272px 1fr;min-height:100vh}
+#sidebar{position:sticky;top:0;height:100vh;background:linear-gradient(180deg,var(--navy),#0b1527);color:#cdd7ea;display:flex;flex-direction:column;padding:20px 14px 14px;z-index:60;overflow-y:auto}
+.sb-brand{display:flex;align-items:center;gap:12px;padding:4px 8px 18px;border-bottom:1px solid rgba(255,255,255,.08);margin-bottom:14px}
+.sb-brand img{width:42px;height:42px;border-radius:50%;background:#fff;padding:1px}
+.sb-brand b{display:block;color:#fff;font-size:13.5px;letter-spacing:.12em}
+.sb-brand span{font-size:11px;color:#8fa0bf}
+.sb-label{font-size:10.5px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:#6f7f9f;padding:14px 10px 6px}
+.nav{display:flex;align-items:center;gap:11px;width:100%;padding:10px 12px;border-radius:12px;border:0;background:none;color:#b8c4dc;font-weight:600;font-size:13.5px;text-align:left;transition:background .15s,color .15s;position:relative}
+.nav:hover{background:rgba(255,255,255,.06);color:#fff}
+.nav.on{background:rgba(201,164,92,.16);color:#fff}
+.nav.on::before{content:"";position:absolute;left:-14px;top:9px;bottom:9px;width:4px;border-radius:0 4px 4px 0;background:var(--gold-2)}
+.nav .ic{color:#8fa0bf}.nav.on .ic{color:var(--gold-2)}
+.nav .cnt{margin-left:auto;font-size:11px;font-weight:800;padding:2px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:#cdd7ea}
+.nav .cnt.hot{background:var(--gold-2);color:#2a1f05}
+.sb-spacer{flex:1}
+.sb-user{margin-top:14px;padding:12px;border:1px solid rgba(255,255,255,.08);border-radius:14px;background:rgba(255,255,255,.04)}
+.sb-user .who{display:flex;align-items:center;gap:10px}
+.avatar{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,var(--gold-2),var(--gold));color:#2a1f05;font-weight:800;flex:none}
+.sb-user b{display:block;color:#fff;font-size:13px;line-height:1.25;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:150px}
+.sb-user span{font-size:11px;color:#9eb0cf}
+.sb-user .row{display:flex;gap:8px;margin-top:11px}
+.sb-user .row .btn{flex:1;background:rgba(255,255,255,.06);color:#dbe4f5;border-color:rgba(255,255,255,.1)}
+.sb-user .row .btn:hover{background:rgba(255,255,255,.12)}
+.sb-foot{margin-top:12px;text-align:center;font-size:10.5px;color:#60708f}
+#scrim{position:fixed;inset:0;background:rgba(6,12,24,.55);z-index:55;opacity:0;pointer-events:none;transition:opacity .2s;backdrop-filter:blur(2px)}
+#scrim.show{opacity:1;pointer-events:auto}
+.main{min-width:0;display:flex;flex-direction:column}
+.mobilebar{display:none;position:sticky;top:0;z-index:40;align-items:center;gap:12px;padding:10px 14px;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.mobilebar img{width:32px;height:32px;border-radius:50%}
+.mobilebar b{font-size:13px;letter-spacing:.1em}
+.content{padding:30px clamp(16px,3vw,40px) 40px;max-width:1280px;width:100%;margin:0 auto;display:grid;gap:22px}
+.page-head{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:16px}
+.page-head h1{font-size:clamp(22px,2.6vw,30px);font-weight:800;letter-spacing:-.025em;line-height:1.15}
+.page-head p{color:var(--muted);margin-top:6px;max-width:62ch}
+.page-head .acts{display:flex;gap:10px;flex-wrap:wrap}
+.role-chip{display:inline-flex;align-items:center;gap:6px;margin-bottom:10px;padding:4px 11px;border-radius:999px;background:var(--gold-soft);color:var(--gold-ink);font-size:11.5px;font-weight:800;letter-spacing:.02em}
+
+/* KPI */
+.kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:14px}
+.kpi{position:relative;text-align:left;padding:16px 16px 14px;border:1px solid var(--line);border-radius:var(--radius);background:var(--surface);box-shadow:var(--shadow-sm);transition:transform .15s,box-shadow .15s,border-color .15s;overflow:hidden}
+.kpi:hover{transform:translateY(-2px);box-shadow:var(--shadow);border-color:color-mix(in srgb,var(--t,var(--gold)) 40%,var(--line))}
+.kpi.on{border-color:var(--t,var(--gold));box-shadow:0 0 0 3px color-mix(in srgb,var(--t,var(--gold)) 18%,transparent)}
+.kpi .top{display:flex;align-items:center;justify-content:space-between}
+.kpi .ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tb,var(--gold-soft));color:var(--t,var(--gold-ink))}
+.kpi .num{font-size:32px;font-weight:800;letter-spacing:-.03em;line-height:1;margin-top:14px}
+.kpi .lab{font-size:12px;color:var(--muted);font-weight:600;margin-top:5px}
+.kpi::after{content:"";position:absolute;right:-24px;bottom:-24px;width:90px;height:90px;border-radius:50%;background:var(--tb,var(--gold-soft));opacity:.7}
+
+/* Flow strip */
+.flow{padding:16px 18px}
+.flow-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;gap:10px;flex-wrap:wrap}
+.flow-head h3{font-size:13px;font-weight:800}
+.flow-bar{display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--line-2);gap:2px}
+.flow-bar i{display:block;background:var(--t);min-width:6px;transition:flex .4s}
+.flow-leg{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:12px}
+.flow-leg button{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--surface);padding:4px 10px 4px 8px;border-radius:999px;font-size:11.5px;font-weight:600;color:var(--ink-2)}
+.flow-leg button:hover{border-color:var(--t)}
+.flow-leg button.on{background:var(--tb);color:var(--t);border-color:var(--t)}
+.flow-leg button i{width:8px;height:8px;border-radius:50%;background:var(--t)}
+.flow-leg button b{font-weight:800;color:var(--ink)}
+
+/* List */
+.listcard{overflow:hidden}
+.toolbar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;padding:14px 16px;border-bottom:1px solid var(--line);background:var(--surface-2)}
+.toolbar .input-wrap{flex:1;min-width:220px;max-width:420px}
+.filters{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.fchip{display:inline-flex;align-items:center;gap:6px;padding:5px 6px 5px 11px;border-radius:999px;background:var(--gold-soft);color:var(--gold-ink);font-size:12px;font-weight:700}
+.fchip button{border:0;background:rgba(0,0,0,.08);width:18px;height:18px;border-radius:50%;display:grid;place-items:center;color:inherit;padding:0}
+.lhead,.orow{display:grid;grid-template-columns:minmax(220px,1.6fr) minmax(170px,1.1fr) minmax(130px,.8fr) minmax(190px,1.2fr) 200px;gap:16px;align-items:center;padding:14px 18px}
+.lhead{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--line);padding-top:11px;padding-bottom:11px}
+.orow{border-bottom:1px solid var(--line-2);cursor:pointer;transition:background .12s;position:relative}
+.orow:last-child{border-bottom:0}
+.orow:hover{background:var(--surface-2)}
+.orow:focus-visible{box-shadow:inset 0 0 0 2px var(--gold)}
+.oid{font-family:var(--mono);font-size:11.5px;color:var(--muted)}
+.cust{font-weight:700;font-size:14px;margin:2px 0 6px;line-height:1.3}
+.type{display:inline-flex;align-items:center;gap:6px;font-size:11.5px;font-weight:700;padding:3px 9px;border-radius:8px;background:var(--tb);color:var(--t)}
+.docs-c div{font-size:12.5px;color:var(--ink-2)}
+.docs-c b{color:var(--ink);font-weight:700}
+.flagq{display:inline-flex;align-items:center;gap:5px;margin-top:4px;font-size:11.5px;font-weight:700;color:var(--t)}
+.ubar{height:7px;border-radius:99px;background:var(--line-2);overflow:hidden}
+.ubar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold-2));transition:width .4s}
+.prog small{display:block;margin-top:6px;font-size:11.5px;color:var(--muted);font-weight:600}
+.segs{display:flex;gap:3px;margin-top:9px}
+.segs i{flex:1;height:4px;border-radius:3px;background:var(--line)}
+.segs i.f{background:var(--t)}
+.reason{margin-top:7px;font-size:11.5px;color:var(--t);font-weight:600;line-height:1.35}
+.act-c{display:flex;gap:8px;align-items:center;justify-content:flex-end}
+.need{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;color:var(--gold-ink);background:var(--gold-soft);padding:4px 9px;border-radius:99px;white-space:nowrap}
+.need::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--gold);animation:pulse 1.6s infinite}
+@keyframes pulse{50%{opacity:.25}}
+.empty{display:grid;place-items:center;text-align:center;padding:56px 20px;color:var(--muted);gap:8px}
+.empty .eico{width:60px;height:60px;border-radius:20px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-ink);margin-bottom:6px}
+.empty b{color:var(--ink);font-size:15px}
+.skel{height:76px;margin:12px 18px;border-radius:12px;background:linear-gradient(90deg,var(--line-2) 25%,var(--surface-2) 50%,var(--line-2) 75%);background-size:200% 100%;animation:sh 1.3s infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+/* Activity */
+.timeline{padding:6px 18px 18px}
+.tl-day{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:16px 0 8px}
+.tl-item{display:grid;grid-template-columns:34px 1fr auto;gap:12px;padding:10px 0;border-bottom:1px dashed var(--line);align-items:start}
+.tl-item:last-child{border-bottom:0}
+.tl-ico{width:34px;height:34px;border-radius:11px;display:grid;place-items:center;background:var(--tb);color:var(--t)}
+.tl-item .t1{font-weight:700;font-size:13px}
+.tl-item .t1 span.mono{color:var(--gold-ink);font-size:11.5px;cursor:pointer;margin-left:4px}
+.tl-item .t2{font-size:12.5px;color:var(--ink-2);margin-top:2px;word-break:break-word}
+.tl-item time{font-size:11.5px;color:var(--muted);white-space:nowrap}
+
+/* ============ Drawer ============ */
+#drawer{position:fixed;inset:0;z-index:70;pointer-events:none}
+#drawer .bg{position:absolute;inset:0;background:rgba(6,12,24,.5);opacity:0;transition:opacity .25s;backdrop-filter:blur(2px)}
+#drawer .panel{position:absolute;top:0;right:0;bottom:0;width:min(920px,100%);background:var(--bg);box-shadow:none;transform:translateX(100%);transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,visibility 0s linear .3s;display:flex;flex-direction:column;visibility:hidden}
+#drawer.open{pointer-events:auto}
+#drawer.open .bg{opacity:1}
+#drawer.open .panel{transform:none;box-shadow:var(--shadow-lg);visibility:visible;transition:transform .3s cubic-bezier(.2,.8,.2,1),box-shadow .3s,visibility 0s}
+.dr-head{padding:18px 24px 0;background:var(--surface);border-bottom:1px solid var(--line)}
+.dr-top{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.dr-top h2{font-size:20px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.dr-top .meta{display:flex;flex-wrap:wrap;gap:8px 10px;align-items:center;margin-top:8px}
+.stepper{display:flex;margin:20px 0 6px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.stepper::-webkit-scrollbar{display:none}
+.step{flex:1;min-width:88px;display:flex;flex-direction:column;align-items:center;text-align:center;position:relative;gap:7px;font-size:11px;font-weight:700;color:var(--muted)}
+.step::before{content:"";position:absolute;top:13px;right:50%;width:100%;height:2px;background:var(--line)}
+.step:first-child::before{display:none}
+.step .dot{position:relative;z-index:1;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--surface);border:2px solid var(--line);font-size:11px;color:var(--muted)}
+.step.done{color:var(--ink-2)}
+.step.done .dot{background:var(--gold);border-color:var(--gold);color:#fff}
+.step.done::before,.step.cur::before{background:var(--gold)}
+.step.cur{color:var(--ink)}
+.step.cur .dot{background:var(--t);border-color:var(--t);color:#fff;box-shadow:0 0 0 5px var(--tb)}
+.tabs{display:flex;gap:4px;margin-top:10px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tab{position:relative;padding:11px 14px;border:0;background:none;font-weight:700;font-size:13px;color:var(--muted);white-space:nowrap;border-bottom:3px solid transparent}
+.tab:hover{color:var(--ink)}
+.tab.on{color:var(--ink);border-bottom-color:var(--gold)}
+.tab .dotn{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--gold);margin-left:6px;vertical-align:middle}
+.dr-body{flex:1;overflow-y:auto;padding:22px 24px 40px;display:grid;gap:18px;align-content:start}
+.sec{padding:18px}
+.sec h3{font-size:13.5px;font-weight:800;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.sec h3 .ic{color:var(--gold)}
+.kv{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 20px}
+.kv dt{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
+.kv dd{margin:3px 0 0;font-weight:600;word-break:break-word}
+.kv .full{grid-column:1/-1}
+.docrow{display:flex;flex-wrap:wrap;gap:8px}
+a.doc,.doc{display:inline-flex;align-items:center;gap:8px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface);font-weight:700;font-size:12.5px;text-decoration:none;color:var(--ink);transition:border-color .15s,background .15s}
+a.doc:hover{border-color:var(--gold);background:var(--gold-soft)}
+.doc .ic{color:var(--gold)}
+.doc.off{color:var(--muted);border-style:dashed;background:transparent;font-weight:600}
+.doc.off .ic{color:var(--muted)}
+.callout{display:flex;gap:12px;padding:14px 16px;border-radius:14px;background:var(--tb);color:var(--t);border:1px solid color-mix(in srgb,var(--t) 28%,transparent)}
+.callout .ic{margin-top:2px}
+.callout .body{flex:1;min-width:0}
+.callout b{display:block;font-size:13.5px}
+.callout p{font-size:12.5px;color:var(--ink-2);margin-top:3px}
+.callout .btn{margin-top:10px}
+.unit{display:grid;grid-template-columns:1fr auto;gap:18px;padding:16px}
+.unit.mine{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 16%,transparent)}
+.unit.focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.focusbar{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:10px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 18%,var(--surface));border:1px solid var(--gold);font-size:13px;font-weight:600}
+.otherhd{font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:6px 2px 0}
+.jobhits{border-bottom:1px solid var(--line);background:var(--surface)}
+.jobhits h4{font-size:12px;font-weight:800;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);padding:12px 16px 4px}
+.jobhit{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:left;padding:10px 16px;border:0;border-top:1px solid var(--line-2,var(--line));background:transparent;cursor:pointer;font:inherit;color:inherit}
+.jobhit:hover,.jobhit:focus-visible{background:var(--surface-2)}
+.jobhit b{font-size:13.5px}.jobhit .m{font-size:12px;color:var(--muted);grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 12px}
+.unit.flash{animation:flash 1.6s ease 1}
+@keyframes flash{0%,60%{box-shadow:0 0 0 5px color-mix(in srgb,var(--gold) 45%,transparent)}}
+.unit h4{font-size:14px;font-weight:800;line-height:1.3}
+.unit .sub{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
+.unit .sub span{display:inline-flex;align-items:center;gap:6px}
+.unit .sub .ic{color:var(--muted)}
+.unit .noteRev{margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(217,142,0,.12);color:var(--t);font-size:12.5px;font-weight:600}
+.panelbox{margin-top:14px;padding:14px;border-radius:13px;background:var(--surface-2);border:1px solid var(--line);display:grid;gap:12px}
+.panelbox>.ttl{font-size:12px;font-weight:800;color:var(--ink-2);display:flex;align-items:center;gap:7px}
+.panelbox .grid2{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.panelbox .grid3{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.panelbox .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.qrbox{display:flex;flex-direction:column;align-items:center;gap:8px;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--surface-2);align-self:start;min-width:150px}
+.qrbox .q{background:#fff;padding:8px;border-radius:10px;line-height:0}
+.qrbox .q img,.qrbox .q canvas{max-width:100%}
+.qrbox small{font-size:10.5px;color:var(--muted);text-align:center}
+.qrbox .q.empty{width:112px;height:112px;display:flex;align-items:center;justify-content:center;border:2px dashed var(--line);background:var(--surface);color:var(--muted);line-height:1.3}
+.qrbox .q.empty svg{width:34px;height:34px;opacity:.45}
+.qrbox .stno{font-size:10.5px;font-weight:700;color:var(--ink-2);text-align:center;word-break:break-all}
+.toolbar .tbtns{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.scanwrap{position:relative;border-radius:14px;overflow:hidden;background:#0b1220;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center}
+.scanwrap video{width:100%;height:100%;object-fit:cover}
+.scanwrap .frame{position:absolute;inset:18% 18%;border:3px solid rgba(255,255,255,.85);border-radius:16px;box-shadow:0 0 0 999px rgba(6,12,24,.35);pointer-events:none}
+.scanwrap .msg{position:absolute;inset:auto 10px 10px;color:#fff;font-size:12.5px;text-align:center;background:rgba(6,12,24,.6);border-radius:10px;padding:6px 10px}
+.scanalt{display:grid;gap:10px;margin-top:14px}
+#modalScan .dialog{max-width:520px;margin-top:4vh}
+@media (max-width:760px){#modalScan{padding:0;align-items:flex-end}#modalScan .dialog{max-width:none;width:100%;margin:0;border-radius:22px 22px 0 0}}
+.qrbox .row{display:flex;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{padding:6px 11px;border-radius:999px;border:1px solid var(--line);background:var(--surface);font-size:12px;font-weight:600;color:var(--ink-2);transition:all .12s}
+.chip:hover{border-color:var(--gold)}
+.chip.on{background:var(--navy);color:#fff;border-color:var(--navy)}
+[data-theme="dark"] .chip.on{background:var(--gold);border-color:var(--gold);color:#1a1405}
+.file{display:flex;align-items:center;gap:10px;padding:9px 11px;border:1.5px dashed var(--line);border-radius:12px;background:var(--surface);cursor:pointer;transition:border-color .15s,background .15s;min-width:0}
+.file:hover{border-color:var(--gold);background:var(--gold-soft)}
+.file input{position:absolute;width:1px;height:1px;opacity:0;pointer-events:none}
+.file:focus-within{box-shadow:var(--focus)}
+.file-ic{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--gold-soft);color:var(--gold-ink);flex:none}
+.file-t{min-width:0;display:flex;flex-direction:column}
+.file-t b{font-size:12px}
+.file-t em{font-style:normal;font-size:11.5px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.file.has{border-style:solid;border-color:var(--gold);background:var(--gold-soft)}
+.file.has em{color:var(--gold-ink);font-weight:700}
+.checklist{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.ck{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2);font-size:12.5px;font-weight:600;color:var(--muted)}
+.ck .m{width:22px;height:22px;border-radius:50%;display:grid;place-items:center;border:2px solid var(--line);flex:none}
+.ck.ok{color:var(--ink);background:var(--surface)}
+.ck.ok .m{background:#1a8a4a;border-color:#1a8a4a;color:#fff}
+.ck a{margin-left:auto;font-size:11.5px;font-weight:800;color:var(--gold-ink);text-decoration:none}
+.ck a:hover{text-decoration:underline}
+.dr-foot{padding:12px 24px;border-top:1px solid var(--line);background:var(--surface);display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}
+
+/* ============ Modal ============ */
+.modal{position:fixed;inset:0;z-index:80;display:none;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow-y:auto;background:rgba(6,12,24,.55);backdrop-filter:blur(3px)}
+.modal.open{display:flex}
+.dialog{width:100%;max-width:760px;background:var(--bg);border-radius:20px;box-shadow:var(--shadow-lg);border:1px solid var(--line);animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+.dialog.sm{max-width:440px}
+@keyframes pop{from{transform:translateY(14px) scale(.98);opacity:0}}
+.dialog>header{display:flex;justify-content:space-between;align-items:flex-start;padding:20px 22px 14px;gap:14px}
+.dialog>header h3{font-size:18px;font-weight:800;letter-spacing:-.02em}
+.dialog>header p{color:var(--muted);font-size:12.5px;margin-top:3px}
+.dialog .dbody{padding:4px 22px 6px;display:grid;gap:14px}
+.dialog>footer{display:flex;justify-content:flex-end;gap:10px;padding:16px 22px 20px}
+.fsec{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:12px}
+.fsec>.ttl{display:flex;align-items:center;gap:9px;font-weight:800;font-size:13px}
+.fsec>.ttl i{width:22px;height:22px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font-size:11px;font-style:normal}
+[data-theme="dark"] .fsec>.ttl i{background:var(--gold);color:#1a1405}
+.g2{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.inst-row{display:grid;grid-template-columns:28px minmax(0,1.5fr) minmax(0,1fr) 160px 36px;grid-template-areas:"n name sn price del";gap:8px;align-items:center}
+.inst-row .n{grid-area:n}.inst-row .inst-name{grid-area:name}.inst-row .inst-sn{grid-area:sn}.inst-row .money{grid-area:price}.inst-row [data-act=rmInst]{grid-area:del}
+.inst-row .input{min-width:0}
+.money{position:relative}.money span{position:absolute;left:10px;top:50%;transform:translateY(-50%);font-size:12px;font-weight:700;color:var(--muted)}.money .input{padding-left:32px}
+textarea.input{resize:vertical;min-height:92px;line-height:1.5}
+.totalrow{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-radius:11px;background:var(--gold-soft);color:var(--gold-ink);font-weight:700;font-size:13px}.totalrow b{font-size:15px}
+.pre{white-space:pre-wrap}
+.inst-row .n{width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.qtyflag{display:none}.qtyflag.show{display:flex}
+
+/* ============ Toast ============ */
+#toasts{position:fixed;right:18px;bottom:18px;z-index:100;display:grid;gap:10px;max-width:min(380px,calc(100vw - 36px))}
+.toast{display:flex;gap:11px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--navy);color:#fff;box-shadow:var(--shadow-lg);animation:tin .28s cubic-bezier(.2,.9,.3,1.2);font-size:13px;font-weight:600;border-left:4px solid var(--gold-2)}
+.toast.ok{border-left-color:#3ecf86}.toast.err{border-left-color:#ff6b61}
+.toast.out{opacity:0;transform:translateX(20px);transition:all .25s}
+@keyframes tin{from{transform:translateY(12px);opacity:0}}
+
+/* ============ Responsive ============ */
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:1024px){
+  #appView{grid-template-columns:1fr}
+  #sidebar{position:fixed;left:0;top:0;width:290px;transform:translateX(-102%);transition:transform .28s cubic-bezier(.2,.8,.2,1)}
+  #sidebar.open{transform:none;box-shadow:var(--shadow-lg)}
+  .mobilebar{display:flex}
+  .lhead{display:none}
+  .orow{grid-template-columns:1fr auto;gap:12px 14px;padding:16px}
+  .orow .docs-c,.orow .prog{grid-column:1}
+  .orow .status-c{grid-column:1/-1;order:5}
+  .orow .act-c{grid-column:2;grid-row:1;align-self:start}
+  .orow .act-c .btn-open{display:none}
+}
+@media (max-width:860px){
+  #loginView{grid-template-columns:1fr}
+  .login-art{display:none}
+  .login-card .logo-m{display:block}
+  .login-form-wrap{align-items:start;padding-top:8vh}
+}
+@media (max-width:720px){
+  .kpis{grid-template-columns:repeat(2,1fr)}
+  .kpis .kpi:last-child{grid-column:1/-1}
+  .pstats{grid-template-columns:1fr}
+  .kv,.checklist,.g2,.g3,.panelbox .grid2,.panelbox .grid3{grid-template-columns:1fr}
+  .unit{grid-template-columns:1fr}
+  .qrbox{flex-direction:row;justify-content:space-between;width:100%}
+  .dr-head{padding:16px 16px 0}.dr-body{padding:16px 16px 36px}
+  .dialog>header,.dialog .dbody,.dialog>footer{padding-left:16px;padding-right:16px}
+}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+/* Rincian nilai */
+.pbox{display:grid;gap:10px;padding:12px;border:1px solid var(--line);border-radius:13px;background:var(--surface);container-type:inline-size}
+.prow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lab amt" "inp inp";gap:6px 10px;align-items:center;font-size:13px;font-weight:600}
+.prow>span:first-child{grid-area:lab;color:var(--ink-2)}
+.prow>.pin,.prow>.money{grid-area:inp}
+.prow>b{grid-area:amt;text-align:right;font-variant-numeric:tabular-nums}
+.prow .pin{display:grid;grid-template-columns:74px 1fr;gap:6px}
+.prow.total{border-top:1px dashed var(--line);padding-top:10px;font-size:14px;grid-template-areas:"lab amt"}.prow.total>span:nth-child(2){display:none}.prow.total>b{color:var(--gold-ink);font-size:17px}
+@container (min-width:520px){
+  .prow{grid-template-columns:96px 1fr 150px;grid-template-areas:"lab inp amt"}
+  .prow.total{grid-template-areas:"lab . amt"}.prow.total>span:nth-child(2){display:block}
+}
+.pl{display:grid;gap:4px;font-size:12.5px;padding:10px 12px;border-radius:11px;background:var(--surface);border:1px solid var(--line)}
+.pl>div{display:flex;justify-content:space-between;gap:10px}.pl span{color:var(--muted);font-weight:600}.pl b{font-variant-numeric:tabular-nums}
+.pl .t{border-top:1px dashed var(--line);padding-top:5px;margin-top:2px}.pl .t b{color:var(--gold-ink);font-size:14px}
+/* Penagihan */
+.vopt{display:grid;gap:8px;padding:11px 12px;border-radius:12px;border:1px solid color-mix(in srgb,var(--t) 28%,var(--line));background:var(--surface)}
+.vopt>b{display:flex;gap:7px;align-items:center;color:var(--t);font-size:12.5px}
+.pstats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}
+.pstat{padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+.pstat>div:first-child{font-size:12px;color:var(--muted)}.pstat b{font-size:22px;color:var(--ink);font-weight:800}
+.pstat span{display:block;font-size:11.5px;font-weight:700;color:var(--ink-2);margin:2px 0 8px}
+.cntb{font-size:11px;padding:1px 8px;border-radius:99px;background:var(--gold-soft);color:var(--gold-ink)}
+.bcard{padding:14px;border:1px solid var(--line);border-radius:13px;background:var(--surface-2);display:grid;gap:10px;margin-top:10px}
+.bcard:first-of-type{margin-top:0}
+.bhead{display:flex;justify-content:space-between;gap:10px;align-items:center;flex-wrap:wrap}
+.uchips{display:flex;flex-wrap:wrap;gap:6px}.uchips span{font-size:11.5px;font-weight:600;padding:3px 9px;border-radius:8px;background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.ulist{display:grid;gap:8px;max-height:260px;overflow:auto}
+.ucheck{display:flex;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface);cursor:pointer;font-size:12.5px}
+.ucheck:hover{border-color:var(--gold)}.ucheck input{width:17px;height:17px;accent-color:var(--gold);flex:none}
+.ucheck em{font-style:normal;color:var(--muted);font-size:11.5px}.ucheck small{display:block;color:var(--gold-ink);font-weight:700}
+/* Cetak */
+#printArea{display:none}
+@media print{
+  @page{size:A4;margin:14mm}
+  body.printing>*:not(#printArea){display:none!important}
+  body.printing{background:#fff!important;overflow:visible!important}
+  body.printing #printArea{display:block;color:#111;background:#fff;font:11px/1.45 'Plus Jakarta Sans',Arial,sans-serif}
+  #printArea .pr-head{display:flex;gap:12px;align-items:center;border-bottom:2px solid #b08a43;padding-bottom:8px;margin-bottom:10px}
+  #printArea .pr-head img{width:46px;height:46px}
+  #printArea .kop h1{font-size:18px;margin:0 0 2px}#printArea .kop p{font-size:10.5px;line-height:1.4;color:#222}#printArea .kop .kop-sub{font-weight:700;font-style:italic;margin-top:2px}
+  #printArea h1{font-size:16px;margin:0;letter-spacing:.1em}#printArea .pr-head p{margin:0;color:#555}
+  #printArea h2{font-size:12.5px;margin:14px 0 5px;padding-left:6px;border-left:3px solid #b08a43}
+  #printArea table{width:100%;border-collapse:collapse}
+  #printArea .pr-info th{width:15%;text-align:left;color:#555;font-weight:600;padding:3px 6px 3px 0;vertical-align:top}
+  #printArea .pr-info td{padding:3px 10px 3px 0;vertical-align:top}
+  #printArea .pr-tbl th{background:#f1ece0;text-align:left;padding:5px 6px;border:1px solid #cfc7b2}
+  #printArea .pr-tbl td{padding:5px 6px;border:1px solid #d9d2bf;vertical-align:top;word-break:break-word}
+  #printArea tr{page-break-inside:avoid}
+  #printArea small{color:#666}
+  #printArea .st-page{page-break-after:always;break-after:page}#printArea .st-page:last-child{page-break-after:auto;break-after:auto}
+  #printArea .st-title{text-align:center;margin:6px 0 2px;font-size:17px;letter-spacing:.14em}
+  #printArea .st-no{text-align:center;margin:0 0 12px;font-weight:700}
+  #printArea .st-qr{display:flex;gap:18px;align-items:flex-start;margin-top:14px}
+  #printArea .st-qr img{width:130px;height:130px;border:1px solid #ccc;padding:4px}
+  #printArea .st-sign{display:flex;justify-content:space-between;margin-top:34px;text-align:center}
+  #printArea .st-sign div{width:40%}#printArea .st-sign .sp{height:60px}
+  #printArea .pr-foot{margin-top:14px;color:#666;font-size:10px;text-align:right}
+}
+/* ============ Form Input Quotation & PO (desktop · tablet · HP) ============ */
+#coQuotFileHost,#coPoFileHost{display:block}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
+.g2k{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.instlayout{display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:16px;align-items:start}
+.instcol{display:grid;gap:10px;min-width:0}
+.pricecol{position:sticky;top:0}
+#modalCreate{align-items:center;padding:3vh 16px}
+#modalCreate .dialog{max-width:1040px;display:flex;flex-direction:column;max-height:calc(100vh - 6vh);max-height:calc(100dvh - 6vh);overflow:hidden}
+#modalCreate .dialog>header{flex:none;border-bottom:1px solid var(--line);padding-bottom:14px;margin-bottom:0}
+#createOrderForm{display:flex;flex-direction:column;min-height:0;flex:1}
+#createOrderForm .dbody{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:16px 22px 18px}
+#createOrderForm>footer{flex:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:12px 22px calc(14px + env(safe-area-inset-bottom));border-top:1px solid var(--line);background:var(--surface)}
+.ftotal{margin-right:auto;display:grid;line-height:1.2}.ftotal span{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.05em}.ftotal b{font-size:17px;color:var(--gold-ink);font-variant-numeric:tabular-nums}
+@media (max-width:900px){
+  .cgrid,.instlayout{grid-template-columns:1fr}
+  .pricecol{position:static}
+}
+@media (max-width:720px){
+  #modalCreate{padding:0;align-items:flex-end}
+  #modalCreate .dialog{max-width:none;width:100%;height:calc(100vh - 18px);height:calc(100dvh - 18px);max-height:none;border-radius:22px 22px 0 0;border-bottom:0;animation:sheet .3s cubic-bezier(.2,.8,.2,1)}
+  @keyframes sheet{from{transform:translateY(48px);opacity:0}}
+  #modalCreate .dialog>header{padding:14px 14px 12px}
+  #modalCreate .dialog>header p{display:none}
+  #modalCreate .dialog>header h3{font-size:16.5px}
+  #createOrderForm .dbody{padding:14px 14px 18px;gap:12px}
+  #createOrderForm>footer{padding:10px 14px calc(12px + env(safe-area-inset-bottom))}
+  .ftotal{flex:1 0 100%;display:flex;justify-content:space-between;align-items:baseline;margin:0}
+  #createOrderForm>footer .btn{flex:1;padding-top:13px;padding-bottom:13px}
+  #createOrderForm>footer .btn-ghost{flex:.6}
+  .fsec{padding:12px}
+  .inst-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;grid-template-areas:"n name name del" "sn sn price price";gap:8px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .inst-row .n{align-self:center}
+  .inst-row [data-act=rmInst]{height:40px;width:40px;padding:0}
+  .inst-row .inst-name{grid-column:2/4}
+  textarea.input{min-height:110px}
+}
+/* HP: font ≥16px agar iOS tidak otomatis zoom saat input difokuskan */
+@media (max-width:720px){.input,.input.sm,.select,textarea.input{font-size:16px}}
+/* Layar sentuh */
+html{-webkit-tap-highlight-color:transparent}
+button,.nav,.chip,.orow,.kpi,.file,.ucheck{touch-action:manipulation}
+@media (pointer:coarse){
+  .btn{min-height:42px}.btn-sm{min-height:38px}.btn-icon{min-width:40px}
+  .chip{padding:9px 14px}.ucheck{padding:12px}.nav{padding:12px}
+  .input,.select{min-height:44px}
+}
+/* PWA: area aman (notch / home indicator) */
+.mobilebar{padding-top:calc(10px + env(safe-area-inset-top));padding-left:calc(14px + env(safe-area-inset-left));padding-right:calc(14px + env(safe-area-inset-right))}
+#sidebar{padding-top:calc(20px + env(safe-area-inset-top));padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+#toasts{bottom:calc(18px + env(safe-area-inset-bottom))}
+.dr-head{padding-top:calc(18px + env(safe-area-inset-top))}
+.dr-body{padding-bottom:calc(40px + env(safe-area-inset-bottom))}
+@media (max-width:720px){.dr-head{padding-top:calc(16px + env(safe-area-inset-top))}.dr-body{padding-bottom:calc(36px + env(safe-area-inset-bottom))}}
+.login-form-wrap{padding-top:calc(32px + env(safe-area-inset-top));padding-bottom:calc(32px + env(safe-area-inset-bottom))}
+@media (max-width:860px){.login-form-wrap{padding-top:calc(8vh + env(safe-area-inset-top))}}
+/* Tombol pasang aplikasi */
+.install-link{display:inline-flex;align-items:center;gap:8px;margin:18px auto 0;padding:9px 14px;border:1px dashed var(--gold);border-radius:999px;background:var(--gold-soft);color:var(--gold-ink);font-weight:700;font-size:12.5px}
+.install-link:hover{filter:brightness(.97)}
+.nav.install{color:var(--gold-2)}.nav.install .ic{color:var(--gold-2)}
+.steps{display:grid;gap:10px;margin:0;padding:0;list-style:none;counter-reset:s}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px;align-items:start;font-size:13.5px}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);font-weight:800;font-size:12px}
+.plat{padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface);display:grid;gap:10px}
+.plat>h4{font-size:14px;font-weight:800;display:flex;gap:8px;align-items:center}
+.plat.hl{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 16%,transparent)}
+.kbd{display:inline-flex;align-items:center;gap:4px;padding:1px 8px;border:1px solid var(--line);border-radius:7px;background:var(--surface-2);font-weight:700;font-size:12px;white-space:nowrap}
+.offline-bar{position:fixed;left:0;right:0;top:0;z-index:120;padding:calc(6px + env(safe-area-inset-top)) 12px 6px;text-align:center;background:#c77d00;color:#fff;font-size:12px;font-weight:700}
+@media print{#sidebar,.mobilebar,.page-head .acts,#toasts{display:none!important}}
+
+/* ============ Tambahan khusus Portal Sparepart ============ */
+.kpis{grid-template-columns:repeat(6,1fr)}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,1fr)}}
+@media (max-width:720px){.kpis{grid-template-columns:repeat(2,1fr)}.kpis .kpi:last-child{grid-column:auto}}
+.tblwrap{overflow-x:auto;border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.tbl{width:100%;border-collapse:collapse;font-size:12.5px;min-width:680px}
+.tbl th{text-align:left;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:10px 12px;border-bottom:1px solid var(--line);background:var(--surface-2);white-space:nowrap}
+.tbl td{padding:10px 12px;border-bottom:1px solid var(--line-2);vertical-align:middle}
+.tbl tr:last-child td{border-bottom:0}
+.tbl .r{text-align:right;font-variant-numeric:tabular-nums}
+.tbl .code{font-family:var(--mono);font-size:12px;font-weight:500}
+.tbl tfoot td{font-weight:800;background:var(--surface-2)}
+.tbl tr.click{cursor:pointer}.tbl tr.click:hover td{background:var(--surface-2)}
+.mini{height:6px;border-radius:99px;background:var(--line-2);overflow:hidden;min-width:64px}
+.mini i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,var(--gold),var(--gold-2))}
+.mini.g i{background:#1a8a4a}
+.item-row{display:grid;grid-template-columns:28px 130px minmax(0,1.6fr) 84px 150px 130px 36px;grid-template-areas:"n code desc qty price tot del";gap:8px;align-items:center}
+.item-row .n{grid-area:n;width:26px;height:26px;border-radius:50%;background:var(--gold-soft);color:var(--gold-ink);display:grid;place-items:center;font-size:11.5px;font-weight:800}
+.item-row .ir-code{grid-area:code}.item-row .ir-desc{grid-area:desc}.item-row .ir-qty{grid-area:qty}.item-row .money{grid-area:price}.item-row .ir-tot{grid-area:tot;text-align:right;font-weight:800;font-size:13px;font-variant-numeric:tabular-nums}.item-row [data-act=rmItem]{grid-area:del}
+.item-row .input{min-width:0}
+.item-head{display:grid;grid-template-columns:28px 130px minmax(0,1.6fr) 84px 150px 130px 36px;gap:8px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:0 0 2px}
+.item-head span:nth-child(6){text-align:right}
+@media (max-width:900px){.item-head{display:none}}
+@media (max-width:720px){
+  .item-row{grid-template-columns:28px minmax(0,1fr) minmax(0,1fr) 40px;grid-template-areas:"n code code del" "desc desc desc desc" "qty price price price" "tot tot tot tot";padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--surface-2)}
+  .item-row .ir-tot{text-align:right}
+  .item-row [data-act=rmItem]{height:40px;width:40px;padding:0}
+}
+@media (min-width:721px) and (max-width:900px){
+  .item-row{grid-template-columns:28px 110px minmax(0,1fr) 70px 130px 36px;grid-template-areas:"n code desc qty price del" ". . . . tot ."}
+}
+.bflow{display:flex;margin:14px 0 4px;overflow-x:auto;scrollbar-width:none}
+.bflow::-webkit-scrollbar{display:none}
+.bs{flex:1;min-width:92px;text-align:center;font-size:11px;font-weight:700;color:var(--muted);position:relative}
+.bs .d{width:22px;height:22px;margin:0 auto 5px;border-radius:50%;border:2px solid var(--line);background:var(--surface);display:grid;place-items:center;font-size:10px;position:relative;z-index:1}
+.bs::before{content:"";position:absolute;top:10px;right:50%;width:100%;height:2px;background:var(--line)}
+.bs:first-child::before{display:none}
+.bs.done{color:var(--ink-2)}.bs.done .d{background:var(--gold);border-color:var(--gold);color:#fff}.bs.done::before{background:var(--gold)}
+.bs.cur{color:var(--ink)}.bs.cur .d{border-color:var(--t);background:var(--tb);color:var(--t)}.bs.cur::before{background:var(--gold)}
+.bcard{padding:16px;display:grid;grid-template-columns:1fr auto;gap:14px 18px}
+.bcard.focus{border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 32%,transparent)}
+.bcard.flash{animation:flash 1.6s ease 1}
+.bcard .bmain{min-width:0}
+.bcard h4{font-size:14.5px;font-weight:800;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bcard .sub{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:6px;font-size:12.5px;color:var(--ink-2)}
+.bcard .wide{grid-column:1/-1}
+.lines{display:grid;gap:4px;margin-top:10px}
+.lines div{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:6px 10px;border-radius:9px;background:var(--surface-2);border:1px solid var(--line-2)}
+.lines b{font-variant-numeric:tabular-nums}
+.recv-grid{display:grid;gap:8px}
+.recv-row{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:10px;align-items:center;padding:9px 12px;border:1px solid var(--line);border-radius:11px;background:var(--surface)}
+.recv-row small{display:block;color:var(--muted);font-size:11.5px}
+.recv-row .input{text-align:right}
+.rcpt{display:grid;grid-template-columns:34px 1fr auto;gap:12px;align-items:center;padding:11px 0;border-bottom:1px dashed var(--line)}
+.rcpt:last-child{border-bottom:0}
+.rcpt .tl-ico{background:var(--gold-soft);color:var(--gold-ink)}
+.seg3{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+.radio{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;font-size:13px}
+.radio input{margin-top:3px;accent-color:var(--gold);width:16px;height:16px;flex:none}
+.radio:has(input:checked){border-color:var(--gold);background:var(--gold-soft)}
+.radio b{display:block}.radio span{font-size:12px;color:var(--muted)}
+.mode-pill{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;padding:3px 9px;border-radius:8px;background:var(--gold-soft);color:var(--gold-ink)}
+.waitbox{display:flex;gap:10px;align-items:center;padding:10px 12px;border-radius:11px;background:var(--surface-2);border:1px dashed var(--line);font-size:12.5px;color:var(--muted);font-weight:600}
+.needs{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.needs span{font-size:11px;font-weight:700;padding:3px 9px;border-radius:99px;background:var(--gold-soft);color:var(--gold-ink)}
+.needs span.me{background:var(--gold);color:#1c1606}
+#modalCreate .dialog{max-width:1100px}
+
+.pbar{display:grid;grid-template-columns:62px 1fr 58px;gap:6px;align-items:center;font-size:11px;color:var(--muted);font-weight:600;margin-bottom:4px}
+.pbar b{color:var(--ink);font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+@media (min-width:1025px){.lhead,.orow{grid-template-columns:minmax(200px,1.4fr) minmax(160px,1fr) minmax(220px,1.1fr) minmax(200px,1.2fr) 130px}}
+#modalCreate .instlayout{grid-template-columns:1fr}#modalCreate .pricecol{position:static;max-width:400px;margin-left:auto;width:100%}
+@media (max-width:720px){.bcard{grid-template-columns:minmax(0,1fr)}.bcard .qrbox{width:100%}.bcard .bmain,.bcard .wide{min-width:0}.lines div{flex-wrap:wrap}}
+.nav .cnt.z{opacity:.55}
+@media print{
+  #printArea .lbl-wrap{display:flex;gap:18px;align-items:flex-start;margin-top:12px}
+  #printArea .lbl-wrap img{width:170px;height:170px;border:1px solid #ccc;padding:4px}
+  #printArea .lbl-no{text-align:center;font-size:17px;font-weight:800;letter-spacing:.08em;margin:6px 0 2px}
+  #printArea .lbl-page{page-break-after:always;break-after:page}#printArea .lbl-page:last-child{page-break-after:auto;break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ======================= LOGIN ======================= -->
+<div id="loginView">
+  <section class="login-art" aria-hidden="true">
+    <div class="brand-row">
+      <img src="logo.png" alt="" />
+      <div><b>PT. PRIDHANA EKA</b><span>Sparepart Monitoring Portal</span></div>
+    </div>
+    <div>
+      <h2>Pantau <em>sparepart</em> dari PO sampai pembayaran.</h2>
+      <p class="lead">Quotation &amp; PO, penerimaan dan pengeluaran gudang dengan QR, surat jalan, invoice hingga konfirmasi pembayaran — satu portal, terpantau real-time dan terarsip di Google Drive.</p>
+      <div class="flow-mini">
+        <span><b>1</b>Quotation &amp; PO</span><span><b>2</b>Terima Barang</span><span><b>3</b>Keluar + QR</span><span><b>4</b>Validasi Dokumen</span><span><b>5</b>Surat Jalan &amp; Kirim</span><span><b>6</b>Invoice</span><span><b>7</b>Penagihan</span>
+      </div>
+    </div>
+    <small>Admin/Sales • Warehouse • Admin-Dokumen • Admin-Pengiriman • Accounting • Finance</small>
+  </section>
+  <section class="login-form-wrap">
+    <div class="login-card">
+      <img class="logo-m" src="logo.png" alt="Logo PT. Pridhana Eka" />
+      <h1>Selamat datang</h1>
+      <p class="sub">Masuk untuk memantau dan memproses pesanan sparepart.</p>
+      <form id="loginForm" autocomplete="on" novalidate>
+        <div class="field">
+          <label for="loginUser">Username</label>
+          <div class="input-wrap"><svg class="ic" viewBox="0 0 24 24" data-i="user"></svg>
+            <input class="input" id="loginUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="mis. ridwan, atang, yuda" required />
+          </div>
+        </div>
+        <div class="field">
+          <label for="loginPass">Password</label>
+          <div class="input-wrap"><svg class="ic" viewBox="0 0 24 24" data-i="shield"></svg>
+            <input class="input" id="loginPass" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required />
+            <button type="button" class="toggle-eye" id="togglePass" aria-label="Tampilkan password"><svg class="ic" viewBox="0 0 24 24" data-i="eye"></svg></button>
+          </div>
+        </div>
+        <div id="scanNotice" class="alert tone-amber" hidden><svg class="ic" viewBox="0 0 24 24" data-i="qr"></svg><span>QR batch terdeteksi. QR hanya dapat dibuka oleh akun terdaftar — silakan masuk, batch akan terbuka otomatis.</span></div>
+        <div id="loginError" class="alert tone-red" role="alert" hidden><svg class="ic" viewBox="0 0 24 24" data-i="alert"></svg><span></span></div>
+        <button type="submit" id="loginBtn" class="btn btn-gold" style="padding:13px 16px;font-size:14px">Masuk Aplikasi</button>
+      </form>
+      <div style="text-align:center"><button type="button" class="install-link" data-act="install" id="installLogin" hidden><svg class="ic sm" viewBox="0 0 24 24" data-i="download"></svg>Pasang aplikasi di HP</button></div>
+      <p class="hint" style="margin-top:18px;text-align:center">PT. Pridhana Eka Internal Application</p>
+    </div>
+  </section>
+</div>
+
+<!-- ======================= APP ======================= -->
+<div id="appView" hidden>
+  <aside id="sidebar" aria-label="Navigasi">
+    <div class="sb-brand">
+      <img src="logo.png" alt="PT. Pridhana Eka" />
+      <div><b>PRIDHANA EKA</b><span>Sparepart Monitoring</span></div>
+    </div>
+    <div class="sb-label">Ringkasan</div>
+    <button class="nav on" data-act="nav" data-view="orders" data-group="ALL" id="navAll"><svg class="ic" viewBox="0 0 24 24" data-i="layout"></svg>Semua Order<span class="cnt" id="cntAll">0</span></button>
+    <button class="nav" data-act="nav" data-view="orders" data-group="mine" id="navMine"><svg class="ic" viewBox="0 0 24 24" data-i="zap"></svg>Perlu Aksi Saya<span class="cnt" id="cntMine">0</span></button>
+    <div class="sb-label">Tahap Alur</div>
+    <button class="nav" data-act="nav" data-view="orders" data-group="gudang"><svg class="ic" viewBox="0 0 24 24" data-i="package"></svg>Barang &amp; Gudang<span class="cnt" data-cnt="gudang">0</span></button>
+    <button class="nav" data-act="nav" data-view="orders" data-group="dokkirim"><svg class="ic" viewBox="0 0 24 24" data-i="truck"></svg>Dokumen &amp; Pengiriman<span class="cnt" data-cnt="dokkirim">0</span></button>
+    <button class="nav" data-act="nav" data-view="orders" data-group="tagih"><svg class="ic" viewBox="0 0 24 24" data-i="wallet"></svg>Invoice &amp; Penagihan<span class="cnt" data-cnt="tagih">0</span></button>
+    <button class="nav" data-act="nav" data-view="orders" data-group="closed"><svg class="ic" viewBox="0 0 24 24" data-i="circlecheck"></svg>Selesai (Arsip)<span class="cnt" data-cnt="closed">0</span></button>
+    <div class="sb-label">Pemantauan</div>
+    <button class="nav" data-act="nav" data-view="stock" id="navStock"><svg class="ic" viewBox="0 0 24 24" data-i="inbox"></svg>Stok Gudang</button>
+    <button class="nav" data-act="nav" data-view="activity" id="navAct"><svg class="ic" viewBox="0 0 24 24" data-i="activity"></svg>Log Aktivitas</button>
+    <button class="nav install" data-act="install" id="navInstall" hidden><svg class="ic" viewBox="0 0 24 24" data-i="download"></svg>Pasang Aplikasi</button>
+    <div class="sb-spacer"></div>
+    <div class="sb-user">
+      <div class="who">
+        <div class="avatar" id="avatar">U</div>
+        <div><b id="userFullName">-</b><span id="userRoleBadge">-</span></div>
+      </div>
+      <div class="row">
+        <button class="btn btn-sm" data-act="theme" aria-label="Ganti tema"><svg class="ic sm" viewBox="0 0 24 24" data-i="moon" id="themeIc"></svg>Tema</button>
+        <button class="btn btn-sm" data-act="logout"><svg class="ic sm" viewBox="0 0 24 24" data-i="logout"></svg>Keluar</button>
+      </div>
+    </div>
+    <div class="sb-foot">PT. Pridhana Eka Internal Application</div>
+  </aside>
+  <div id="scrim" data-act="closeSidebar"></div>
+
+  <div class="main">
+    <div class="mobilebar">
+      <button class="btn btn-ghost btn-icon" data-act="openSidebar" aria-label="Menu"><svg class="ic" viewBox="0 0 24 24" data-i="menu"></svg></button>
+      <img src="logo.png" alt="" /><b>PRIDHANA EKA</b>
+      <span style="flex:1"></span>
+      <button class="btn btn-ghost btn-icon" data-act="openScan" aria-label="Scan QR"><svg class="ic" viewBox="0 0 24 24" data-i="qr"></svg></button>
+      <button class="btn btn-ghost btn-icon" data-act="refresh" aria-label="Refresh"><svg class="ic" viewBox="0 0 24 24" data-i="refresh"></svg></button>
+    </div>
+
+    <main class="content">
+      <div class="page-head">
+        <div>
+          <span class="role-chip" id="roleChip"></span>
+          <h1 id="greeting">Halo</h1>
+          <p id="roleDesc"></p>
+        </div>
+        <div class="acts">
+          <button class="btn btn-ghost" data-act="refresh" id="btnRefresh"><svg class="ic sm" viewBox="0 0 24 24" data-i="refresh"></svg>Refresh</button>
+          <button class="btn btn-gold" data-act="openCreate" id="btnNew" hidden><svg class="ic sm" viewBox="0 0 24 24" data-i="plus"></svg>Input Quotation &amp; PO</button>
+        </div>
+      </div>
+
+      <div id="viewOrders" style="display:grid;gap:22px">
+        <div class="kpis" id="kpis"></div>
+        <div class="card flow" id="flow"></div>
+        <div class="card listcard">
+          <div class="toolbar">
+            <div class="input-wrap"><svg class="ic" viewBox="0 0 24 24" data-i="search"></svg>
+              <input class="input" id="searchInput" type="search" placeholder="Cari customer, PO, Quotation, kode barang, uraian, No. batch, surat jalan, invoice…" />
+            </div>
+            <div class="tbtns"><button class="btn btn-primary" data-act="openScan" id="btnScan" type="button"><svg class="ic sm" viewBox="0 0 24 24" data-i="qr"></svg>Scan QR</button></div>
+            <div class="filters" id="activeFilters"></div>
+          </div>
+          <div class="jobhits" id="jobHits" hidden></div>
+          <div class="lhead"><div>Order &amp; Customer</div><div>Quotation &amp; PO</div><div>Progres Barang</div><div>Status Alur</div><div></div></div>
+          <div id="ordersList"></div>
+        </div>
+      </div>
+
+      <div id="viewStock" class="card listcard" hidden>
+        <div class="toolbar">
+          <div><h3 style="font-size:14px;font-weight:800">Stok Sparepart di Gudang</h3><p class="hint">Barang yang sudah diterima tetapi belum dikeluarkan, per order.</p></div>
+          <div class="input-wrap"><svg class="ic" viewBox="0 0 24 24" data-i="search"></svg><input class="input" id="stockSearch" type="search" placeholder="Cari kode barang, uraian, customer, PO…" /></div>
+        </div>
+        <div id="stockList" style="padding:14px"></div>
+      </div>
+
+      <div id="viewActivity" class="card" hidden>
+        <div class="toolbar">
+          <div><h3 style="font-size:14px;font-weight:800">Log Aktivitas</h3><p class="hint">300 aktivitas terbaru dari seluruh pengguna.</p></div>
+        </div>
+        <div class="timeline" id="activityList"></div>
+      </div>
+    </main>
+  </div>
+</div>
+
+<!-- ======================= DETAIL DRAWER ======================= -->
+<div id="drawer" aria-hidden="true">
+  <div class="bg" data-act="closeDrawer"></div>
+  <div class="panel" role="dialog" aria-modal="true" aria-labelledby="detTitle">
+    <div class="dr-head">
+      <div class="dr-top">
+        <div style="min-width:0">
+          <div class="oid" id="detId"></div>
+          <h2 id="detTitle">Detail Order</h2>
+          <div class="meta" id="detMeta"></div>
+        </div>
+        <button class="btn btn-ghost btn-icon" data-act="closeDrawer" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" data-i="x"></svg></button>
+      </div>
+      <div class="stepper" id="detStepper"></div>
+      <div class="tabs" id="detTabs" role="tablist"></div>
+    </div>
+    <div class="dr-body" id="detBody"></div>
+  </div>
+</div>
+
+<!-- ======================= INPUT QUOTATION & PO ======================= -->
+<div class="modal" id="modalCreate" role="dialog" aria-modal="true" aria-labelledby="createTitle">
+  <div class="dialog">
+    <header>
+      <div><h3 id="createTitle">Input Quotation &amp; PO Sparepart</h3><p>Sistem memvalidasi kesesuaian Qty Quotation vs PO dan mencegah duplikasi Nomor PO.</p></div>
+      <button class="btn btn-ghost btn-icon" data-act="closeCreate" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" data-i="x"></svg></button>
+    </header>
+    <form id="createOrderForm" novalidate>
+      <div class="dbody">
+        <div class="field"><label for="coCustomer">Nama Customer</label><input class="input" id="coCustomer" placeholder="PT. Contoh Customer" autocomplete="organization" autocapitalize="words" /></div>
+
+        <div class="cgrid">
+          <div class="fsec">
+            <div class="ttl"><i>1</i>Quotation</div>
+            <div class="g2k">
+              <div class="field"><label for="coQuotNo">No. Quotation</label><input class="input" id="coQuotNo" autocomplete="off" autocapitalize="characters" /></div>
+              <div class="field"><label for="coQuotQty">Total Qty Quotation</label><input class="input" id="coQuotQty" type="number" min="1" step="any" inputmode="decimal" /></div>
+            </div>
+            <div class="field"><label>PDF Quotation</label><span id="coQuotFileHost"></span></div>
+          </div>
+          <div class="fsec">
+            <div class="ttl"><i>2</i>Purchase Order (PO) Customer</div>
+            <div class="g2k">
+              <div class="field"><label for="coPoNo">No. PO (dicek duplikat)</label><input class="input" id="coPoNo" autocomplete="off" autocapitalize="characters" /></div>
+              <div class="field"><label for="coPoQty">Total Qty PO (otomatis)</label><input class="input" id="coPoQty" readonly tabindex="-1" /></div>
+            </div>
+            <div class="field"><label>PDF PO Customer</label><span id="coPoFileHost"></span></div>
+            <div id="qtyFlag" class="alert tone-amber qtyflag"><svg class="ic" viewBox="0 0 24 24" data-i="alert"></svg><span></span></div>
+          </div>
+        </div>
+
+        <div class="fsec">
+          <div class="ttl" style="justify-content:space-between"><span style="display:flex;gap:9px;align-items:center"><i>3</i>Rincian Barang</span>
+            <button type="button" class="btn btn-ghost btn-sm" data-act="addItem"><svg class="ic sm" viewBox="0 0 24 24" data-i="plus"></svg>Tambah Baris</button></div>
+          <div class="instlayout">
+            <div class="instcol">
+              <div class="item-head"><span>#</span><span>Kode Barang</span><span>Uraian</span><span>Qty</span><span>@ Harga</span><span>Total Harga</span><span></span></div>
+              <div id="itemRows" style="display:grid;gap:8px"></div>
+              <p class="hint" id="itemHint"></p>
+            </div>
+            <div class="pricecol"><div id="coPricing"></div></div>
+          </div>
+        </div>
+
+        <div class="fsec">
+          <div class="ttl"><i>4</i>Opsi Pengiriman &amp; Pembayaran</div>
+          <div class="seg3" style="grid-template-columns:1fr" id="modeBox"></div>
+          <p class="hint" id="modeHint"></p>
+          <div class="lbl" style="margin-top:16px;font-size:12px;font-weight:800;color:var(--ink-2)">Pembayaran</div>
+          <div class="seg3" style="grid-template-columns:1fr 1fr 1fr" id="payBox">
+            <label class="radio"><input type="radio" name="coPay" value="COD" checked /><div><b>COD</b><span>Dibayar setelah barang dikirim dan diterima customer.</span></div></label>
+            <label class="radio"><input type="radio" name="coPay" value="CREDIT" /><div><b>Kredit (TOP)</b><span>Bayar dengan tempo, mis. 30 hari setelah tagihan diterima customer.</span></div></label>
+            <label class="radio"><input type="radio" name="coPay" value="DP" /><div><b>DP (uang muka)</b><span>Bayar di muka (mis. 50%); sisanya ditagih setelah pengiriman. Bukti DP dicatat Finance.</span></div></label>
+          </div>
+          <div id="dpBox" class="g2k" hidden style="margin-top:10px">
+            <div class="field"><label for="coDpType">Jenis DP</label><select class="select input" id="coDpType"><option value="PERCENT">Persen (%)</option><option value="AMOUNT">Nominal (Rp)</option></select></div>
+            <div class="field"><label for="coDpVal">Nilai DP</label><input class="input" id="coDpVal" type="number" min="0" step="any" inputmode="decimal" placeholder="mis. 50" /></div>
+          </div>
+          <div id="topBox" class="g2k" hidden style="margin-top:10px">
+            <div class="field"><label for="coTop" id="coTopLbl">Tempo pembayaran / TOP (hari)</label><input class="input" id="coTop" type="number" min="0" max="365" step="1" inputmode="numeric" list="topList" placeholder="mis. 30" /><datalist id="topList"><option value="7"><option value="14"><option value="30"><option value="45"><option value="60"><option value="90"></datalist></div>
+          </div>
+          <p class="hint" id="dpCalc"></p>
+          <div class="field"><label for="coNotes">Catatan (opsional)</label><textarea class="input" id="coNotes" rows="2" placeholder="Catatan untuk gudang / dokumen / pengiriman…" style="min-height:64px"></textarea></div>
+        </div>
+        <div id="createError" class="alert tone-red" hidden><svg class="ic" viewBox="0 0 24 24" data-i="alert"></svg><span></span></div>
+      </div>
+      <footer>
+        <div class="ftotal"><span>Total nilai</span><b id="coFootTotal">Rp 0</b></div>
+        <button type="button" class="btn btn-ghost" data-act="closeCreate">Batal</button>
+        <button type="submit" id="btnSubmitOrder" class="btn btn-gold">Simpan &amp; Validasi PO</button>
+      </footer>
+    </form>
+  </div>
+</div>
+
+<!-- ======================= PASANG APLIKASI ======================= -->
+<div class="modal" id="modalInstall" role="dialog" aria-modal="true" aria-labelledby="instTitle">
+  <div class="dialog" style="max-width:520px;margin-top:6vh">
+    <header>
+      <div><h3 id="instTitle">Pasang Aplikasi di HP</h3><p>Buka seperti aplikasi biasa dari layar utama — tanpa Play Store / App Store.</p></div>
+      <button class="btn btn-ghost btn-icon" data-act="closeInstall" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" data-i="x"></svg></button>
+    </header>
+    <div class="dbody" style="padding-bottom:18px">
+      <div class="plat" id="platAndroid"><h4>Android (Chrome)</h4>
+        <ol class="steps">
+          <li><span>Buka alamat aplikasi ini di <b>Chrome</b>.</span></li>
+          <li><span>Ketuk menu <span class="kbd">⋮</span> di pojok kanan atas.</span></li>
+          <li><span>Pilih <b>Instal aplikasi</b> (atau <b>Tambahkan ke layar utama</b>), lalu <b>Instal</b>.</span></li>
+        </ol>
+        <button class="btn btn-primary" id="btnNativeInstall" hidden>Pasang sekarang</button>
+      </div>
+      <div class="plat" id="platIos"><h4>iPhone / iPad (Safari)</h4>
+        <ol class="steps">
+          <li><span>Buka alamat aplikasi ini di <b>Safari</b>.</span></li>
+          <li><span>Ketuk tombol <b>Bagikan</b> <span class="kbd">⬆︎ kotak</span> di bilah bawah (iPad: di atas).</span></li>
+          <li><span>Gulir lalu pilih <b>Tambah ke Layar Utama</b> → <b>Tambah</b>.</span></li>
+        </ol>
+      </div>
+      <p class="hint">Komputer (Chrome / Edge): klik ikon pasang <span class="kbd">⊕</span> di ujung kanan kolom alamat. Setelah terpasang, aplikasi tetap membutuhkan internet untuk memuat data.</p>
+    </div>
+    <footer style="display:flex;justify-content:flex-end;padding:0 22px 20px"><button class="btn btn-primary" data-act="closeInstall">Mengerti</button></footer>
+  </div>
+</div>
+
+<!-- ======================= SCAN QR ======================= -->
+<div class="modal" id="modalScan" role="dialog" aria-modal="true" aria-labelledby="scanTitle">
+  <div class="dialog">
+    <header>
+      <div><h3 id="scanTitle">Scan QR Batch Sparepart</h3><p>Arahkan kamera ke QR pada label batch. Di komputer, tempel kode QR di kolom bawah.</p></div>
+      <button class="btn btn-ghost btn-icon" data-act="closeScan" aria-label="Tutup"><svg class="ic" viewBox="0 0 24 24" data-i="x"></svg></button>
+    </header>
+    <div class="dbody" style="padding-bottom:20px">
+      <div class="scanwrap" id="scanWrap"><video id="scanVideo" playsinline muted></video><div class="frame"></div><div class="msg" id="scanMsg">Menyiapkan kamera…</div></div>
+      <div class="scanalt">
+        <div class="field"><label for="scanCode">Tempel / ketik kode QR atau ID / No. batch</label>
+          <div style="display:flex;gap:8px"><input class="input" id="scanCode" placeholder="Tempel link QR atau ID batch, lalu Enter" autocomplete="off" /><button class="btn btn-gold" data-act="scanCodeGo" type="button">Buka</button></div>
+          <span class="hint">Pemindai QR USB (keyboard) juga bisa: klik kolom ini lalu scan.</span></div>
+        <div class="row" style="display:flex;gap:8px;flex-wrap:wrap">
+          <label class="btn btn-ghost" style="cursor:pointer"><input type="file" id="scanImg" accept="image/*" hidden />Unggah gambar QR</label>
+          <button class="btn btn-ghost" data-act="scanRestart" type="button">Aktifkan ulang kamera</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ======================= CONFIRM ======================= -->
+<div class="modal" id="modalConfirm" role="alertdialog" aria-modal="true" aria-labelledby="cfTitle">
+  <div class="dialog sm" style="margin-top:12vh">
+    <header><div><h3 id="cfTitle"></h3><p id="cfMsg" style="font-size:13.5px;color:var(--ink-2);margin-top:8px"></p></div></header>
+    <div class="dbody" id="cfExtra"></div>
+    <footer>
+      <button class="btn btn-ghost" id="cfNo">Batal</button>
+      <button class="btn btn-danger" id="cfYes">Ya</button>
+    </footer>
+  </div>
+</div>
+
+<div id="toasts" aria-live="polite"></div>
+<div id="printArea" aria-hidden="true"></div>
+
+<script>
+/* =====================================================================
+ *  KONFIGURASI
+ *  Ganti dengan URL Web App hasil Deploy Apps Script (berakhiran /exec).
+ * ===================================================================== */
+const GAS_WEB_APP_URL = 'https://script.google.com/macros/s/AKfycbywz-ayiY9zvywvySeOFRRPy-wApltJAqIEKpfAqQ7EW6NlelsiO_4W7hfOr3wGNo0j3Q/exec';
+const MAX_FILE_MB = 10;
+const AUTO_REFRESH_MS = 90000;
+
+/* ============ Util ============ */
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const safeUrl = u => (/^https:\/\//.test(String(u || '')) ? String(u) : '');
+const num = v => Number(v || 0);
+const TZ = 'Asia/Jakarta';
+const fmtRp = n => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
+const fmtQ = n => Number(Math.round(Number(n || 0) * 100) / 100).toLocaleString('id-ID');
+const r2 = n => Math.round(n * 100) / 100;
+
+
+const ICONS = {
+  layout: '<rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/>',
+  zap: '<path d="M13 2 3 14h9l-1 8 10-12h-9l1-8z"/>',
+  wrench: '<path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/>',
+  gauge: '<path d="m12 14 4-4"/><path d="M3.34 19a10 10 0 1 1 17.32 0"/>',
+  repeat: '<path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/>',
+  package: '<path d="M21 8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16Z"/><path d="m3.3 7 8.7 5 8.7-5"/><path d="M12 22V12"/>',
+  activity: '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>',
+  logout: '<path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><path d="m16 17 5-5-5-5"/><path d="M21 12H9"/>',
+  sun: '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>',
+  moon: '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>',
+  refresh: '<path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/>',
+  plus: '<path d="M5 12h14M12 5v14"/>',
+  search: '<circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>',
+  x: '<path d="M18 6 6 18M6 6l12 12"/>',
+  file: '<path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><path d="M14 2v6h6"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/><path d="M12 15V3"/>',
+  trash: '<path d="M3 6h18"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>',
+  check: '<path d="M20 6 9 17l-5-5"/>',
+  undo: '<path d="M3 7v6h6"/><path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>',
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/>',
+  alert: '<path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4M12 17h.01"/>',
+  menu: '<path d="M4 6h16M4 12h16M4 18h16"/>',
+  eye: '<path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/>',
+  eyeoff: '<path d="M9.88 9.88a3 3 0 1 0 4.24 4.24"/><path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68"/><path d="M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61"/><path d="m2 2 20 20"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5"/><path d="M12 3v12"/>',
+  user: '<path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>',
+  users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+  folder: '<path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/>',
+  copy: '<rect x="8" y="8" width="14" height="14" rx="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+  shield: '<path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/>',
+  inbox: '<path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.45 5.11 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.45-6.89A2 2 0 0 0 16.76 4H7.24a2 2 0 0 0-1.79 1.11z"/>',
+  pen: '<path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/>',
+  truck: '<path d="M14 18V6a2 2 0 0 0-2-2H4a2 2 0 0 0-2 2v11a1 1 0 0 0 1 1h2"/><path d="M15 18H9"/><path d="M19 18h2a1 1 0 0 0 1-1v-3.65a1 1 0 0 0-.22-.624l-3.48-4.35A1 1 0 0 0 17.52 8H14"/><circle cx="17" cy="18" r="2"/><circle cx="7" cy="18" r="2"/>',
+  circlecheck: '<path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><path d="m9 11 3 3L22 4"/>',
+  qr: '<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><path d="M14 14h3v3h-3zM21 14v.01M14 21v.01M21 21h-4v-4"/>',
+  wallet: '<path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"/><path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"/>',
+  list: '<path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/>',
+  printer: '<path d="M6 9V2h12v7"/><path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 14h12v8H6z"/>'
+};
+const ic = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n] || ''}</svg>`;
+function hydrateIcons(root = document) {
+  root.querySelectorAll('svg[data-i]').forEach(s => { s.innerHTML = ICONS[s.dataset.i] || ''; s.removeAttribute('data-i'); });
+}
+const fmtDate = s => {
+  if (!s) return '';
+  const d = /^\d{4}-\d{2}-\d{2}$/.test(s) ? new Date(s + 'T00:00:00') : new Date(s);
+  if (isNaN(d)) return String(s);
+  return d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric', timeZone: /^\d{4}-\d{2}-\d{2}$/.test(s) ? undefined : TZ });
+};
+const fmtDT = s => {
+  const d = new Date(s); if (isNaN(d)) return '';
+  return d.toLocaleString('id-ID', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit', timeZone: TZ });
+};
+const dayKey = s => { const d = new Date(s); return isNaN(d) ? '—' : d.toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: TZ }); };
+
+ICONS.camera = '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/>';
+ICONS.clipboard = '<rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="m9 14 2 2 4-4"/>';
+
+/* ============ Metadata alur ============ */
+const STEPS = ['Order', 'Terima Barang', 'Keluar Barang', 'Dokumen & SJ', 'Pengiriman', 'Invoice', 'Penagihan', 'Selesai'];
+const STATUS_META = {
+  PO_QUOT_MISMATCH:        { label: 'Qty Tidak Sesuai',        tone: 'red',    stage: 0 },
+  WAITING_GOODS:           { label: 'Menunggu Barang',         tone: 'blue',   stage: 1 },
+  WAREHOUSE_PROCESS:       { label: 'Proses Gudang',           tone: 'indigo', stage: 2 },
+  WAITING_DOC_VALIDATION:  { label: 'Validasi Dokumen',        tone: 'violet', stage: 3 },
+  WAITING_SURAT_JALAN:     { label: 'Menunggu Surat Jalan',    tone: 'cyan',   stage: 3 },
+  IN_DELIVERY:             { label: 'Dalam Pengiriman',        tone: 'teal',   stage: 4 },
+  WAITING_INVOICE_REQUEST: { label: 'Minta Invoice',           tone: 'amber',  stage: 5 },
+  WAITING_INVOICE:         { label: 'Menunggu Invoice',        tone: 'orange', stage: 5 },
+  WAITING_DOC_RECEIVE:     { label: 'Terima Dokumen Invoice',  tone: 'violet', stage: 5 },
+  WAITING_BILL_DELIVERY:   { label: 'Antar Tagihan',           tone: 'cyan',   stage: 6 },
+  WAITING_FINANCE:         { label: 'Konfirmasi Finance',      tone: 'indigo', stage: 6 },
+  CLOSED:                  { label: 'Selesai',                 tone: 'green',  stage: 7 }
+};
+const STATUS_ORDER = Object.keys(STATUS_META);
+const meta = s => STATUS_META[s] || { label: String(s || '-').replace(/_/g, ' '), tone: 'slate', stage: 0 };
+const GROUPS = {
+  gudang:   { label: 'Barang & Gudang',        tone: 'blue',   icon: 'package',     test: s => ['PO_QUOT_MISMATCH', 'WAITING_GOODS', 'WAREHOUSE_PROCESS'].includes(s) },
+  dokkirim: { label: 'Dokumen & Pengiriman',   tone: 'violet', icon: 'truck',       test: s => ['WAITING_DOC_VALIDATION', 'WAITING_SURAT_JALAN', 'IN_DELIVERY'].includes(s) },
+  tagih:    { label: 'Invoice & Penagihan',    tone: 'amber',  icon: 'wallet',      test: s => ['WAITING_INVOICE_REQUEST', 'WAITING_INVOICE', 'WAITING_DOC_RECEIVE', 'WAITING_BILL_DELIVERY', 'WAITING_FINANCE'].includes(s) },
+  closed:   { label: 'Selesai (Arsip)',        tone: 'green',  icon: 'circlecheck', test: s => s === 'CLOSED' }
+};
+const MODE_LABEL = {
+  FULL: 'Keseluruhan',
+  PARTIAL: 'Kirim sebagian · Invoice parsial',
+  DOC_PARTIAL: 'Kirim sebagian · Invoice keseluruhan'
+};
+const MODE_DESC = {
+  FULL: 'Barang dikirim sekaligus (satu batch setelah semua barang diterima gudang), satu invoice, dibayar lunas sekaligus.',
+  PARTIAL: 'Barang boleh dikirim sebagian (per batch pengeluaran gudang). Setiap batch mendapat Surat Jalan dan Invoice sendiri, dibayar per invoice.',
+  DOC_PARTIAL: 'Barang boleh dikirim sebagian (per batch), tetapi Invoice dibuat satu untuk seluruh order setelah semua batch keluar dan divalidasi, dibayar lunas sekaligus.'
+};
+const BATCH_META = {
+  ISSUED:     { label: 'Keluar Gudang',        tone: 'indigo' },
+  VALIDATED:  { label: 'Tervalidasi · Minta SJ', tone: 'violet' },
+  SJ_CREATED: { label: 'Surat Jalan Dibuat',   tone: 'cyan' },
+  DELIVERED:  { label: 'Terkirim',             tone: 'green' }
+};
+const INV_META = {
+  REQUESTED:      { label: 'Diminta · Menunggu Accounting', tone: 'amber',  stage: 0 },
+  CREATED:        { label: 'Dibuat · Menunggu Admin-Dokumen', tone: 'violet', stage: 1 },
+  RECEIVED:       { label: 'Diterima · Antar Tagihan',      tone: 'cyan',   stage: 2 },
+  BILL_DELIVERED: { label: 'Tagihan Diterima Customer',     tone: 'indigo', stage: 3 },
+  PAID:           { label: 'Dibayar',                       tone: 'green',  stage: 4 }
+};
+const roleLabel = r => (r === 'Warehause' ? 'Warehouse' : r);
+const ROLE_INFO = {
+  'Administrator': 'Akses penuh: pantau, edit, dan hapus order mana pun, serta jalankan seluruh tahap alur.',
+  'Admin/Sales': 'Input Quotation & PO (Kode Barang, Uraian, Qty, harga), pilih opsi pengiriman & pembayaran, dan konfirmasi bila Qty selisih.',
+  'Warehause': 'Terima sparepart dengan bukti Delivery Note, lalu keluarkan barang per batch dengan QR khusus.',
+  'Admin-Dokumen': 'Siapkan & validasi sparepart (scan QR), minta Surat Jalan dan Invoice, lalu terima dokumen dan input nomornya.',
+  'Admin-Pengiriman': 'Buat Surat Jalan, kirim sparepart, dan unggah tanda terima sparepart serta tanda terima penagihan.',
+  'Accounting': 'Buat Invoice DP (proforma) untuk order DP, serta Invoice, Faktur Pajak, dan Tanda Terima untuk permintaan dari Admin-Dokumen.',
+  'Finance': 'Catat bukti pembayaran DP (setelah Invoice DP dibuat), pantau jatuh tempo kredit, lalu konfirmasi penagihan: unggah bukti transfer bila sudah bayar, atau beri catatan bila masih menunggu.',
+  'Management': 'Pantau seluruh alur sparepart, dokumen, dan aktivitas (mode lihat). Satu-satunya aksi: menyetujui pengecualian pengeluaran barang sebelum DP diterima.'
+};
+const LOG_META = {
+  CREATE_ORDER: ['plus', 'blue'], VERIFY_QUOT_PO: ['check', 'green'], RECEIVE_GOODS: ['inbox', 'blue'], ISSUE_GOODS: ['qr', 'indigo'],
+  VALIDATE_BATCH: ['clipboard', 'violet'], REGISTER_SJ: ['pen', 'cyan'], CREATE_SJ: ['file', 'cyan'], DELIVER_BATCH: ['truck', 'teal'],
+  REQUEST_INVOICE: ['wallet', 'amber'], UPLOAD_INVOICE_DOCS: ['wallet', 'orange'], RECEIVE_INVOICE_DOCS: ['clipboard', 'violet'],
+  UPLOAD_BILLING_RECEIPT: ['truck', 'cyan'], FINANCE_PAID: ['circlecheck', 'green'], FINANCE_WAIT_PAYMENT: ['clock', 'amber'],
+  RECORD_DP: ['wallet', 'green'], ADMIN_EDIT_ORDER: ['pen', 'slate'], ADMIN_DELETE_ORDER: ['trash', 'red']
+};
+const LOG_TITLE = {
+  CREATE_ORDER: 'Order dibuat', VERIFY_QUOT_PO: 'Qty dikonfirmasi', RECEIVE_GOODS: 'Barang diterima gudang', ISSUE_GOODS: 'Barang dikeluarkan (QR)',
+  VALIDATE_BATCH: 'Batch divalidasi', REGISTER_SJ: 'No. Surat Jalan dicatat', CREATE_SJ: 'Surat Jalan dibuat', DELIVER_BATCH: 'Sparepart terkirim',
+  REQUEST_INVOICE: 'Invoice diminta', UPLOAD_INVOICE_DOCS: 'Invoice dibuat Accounting', RECEIVE_INVOICE_DOCS: 'Dokumen invoice diterima',
+  UPLOAD_BILLING_RECEIPT: 'Tanda terima penagihan', FINANCE_PAID: 'Pembayaran dikonfirmasi', FINANCE_WAIT_PAYMENT: 'Menunggu pembayaran',
+  RECORD_DP: 'DP diterima', ADMIN_EDIT_ORDER: 'Diubah Super Admin', ADMIN_DELETE_ORDER: 'Order dihapus'
+};
+
+/* ============ State ============ */
+let currentUser = null;
+try { currentUser = JSON.parse(localStorage.getItem('sp_user') || 'null'); if (currentUser && currentUser.role === 'Purchasing') currentUser.role = 'Finance'; } catch (e) { currentUser = null; }
+if (currentUser && !currentUser.token) currentUser = null;
+
+const EMPTY = () => ({ orders: [], items: [], receipts: [], batches: [], invoices: [], logs: [] });
+let appData = EMPTY();
+let IDX = { items: {}, batches: {}, invoices: {}, receipts: {}, blob: {} };
+let F = { group: 'ALL', status: 'ALL', q: '' };
+let view = 'orders';
+let openId = null, openTab = 'summary', focusBid = null;
+let loaded = false, loading = false, queued = false;
+let pendingScan = new URLSearchParams(location.search).get('b');
+let autoTimer = null;
+let scanStream = null, scanTimer = null, scanBusy = false;
+
+const isSuper = () => currentUser && String(currentUser.role).trim() === 'Administrator';
+const roleIs = (...r) => isSuper() || r.includes(currentUser.role);
+
+async function apiCall(payload, opts = {}) {
+  if (GAS_WEB_APP_URL.includes('GANTI_DENGAN')) {
+    throw new Error('URL Web App belum diatur. Isi GAS_WEB_APP_URL di index.html dengan URL deployment Apps Script.');
+  }
+  const ctrl = new AbortController();
+  const timer = setTimeout(() => ctrl.abort(), opts.timeout || 120000);
+  let json;
+  try {
+    const res = await fetch(GAS_WEB_APP_URL, {
+      method: 'POST', body: JSON.stringify({ ...payload, token: currentUser && currentUser.token }), signal: ctrl.signal
+    });
+    json = await res.json();
+  } catch (err) {
+    if (err.name === 'AbortError') throw new Error('Permintaan melewati batas waktu. Coba lagi.');
+    throw new Error('Tidak dapat terhubung ke server. Periksa koneksi internet atau URL Web App.');
+  } finally { clearTimeout(timer); }
+  if (json.status === 'ERROR') {
+    if (json.code === 'SESSION_EXPIRED' && currentUser) {
+      const e = new Error(json.message); e.code = 'SESSION_EXPIRED';
+      forceLogout(json.message); throw e;
+    }
+    throw new Error(json.message || 'Terjadi kesalahan.');
+  }
+  return json.data;
+}
+function lockBodyPlaceholder(){}
+
+function toast(msg, type = 'info') {
+  const t = document.createElement('div');
+  t.className = 'toast ' + (type === 'ok' ? 'ok' : type === 'error' ? 'err' : '');
+  t.innerHTML = `${ic(type === 'ok' ? 'circlecheck' : type === 'error' ? 'alert' : 'activity', 'sm')}<span>${esc(msg)}</span>`;
+  $('toasts').appendChild(t);
+  setTimeout(() => { t.classList.add('out'); setTimeout(() => t.remove(), 260); }, type === 'error' ? 6500 : 3500);
+}
+
+async function run(btn, fn) {
+  if (btn && btn.disabled) return;
+  if (btn) { btn.disabled = true; btn.classList.add('busy'); }
+  try { return await fn(); }
+  catch (err) { if (err.code !== 'SESSION_EXPIRED') toast(err.message || String(err), 'error'); }
+  finally { if (btn) { btn.disabled = false; btn.classList.remove('busy'); } }
+}
+
+function confirmDialog({ title, message, yes = 'Ya, lanjutkan', danger = true, checkbox = '' }) {
+  return new Promise(resolve => {
+    $('cfTitle').textContent = title;
+    $('cfMsg').textContent = message;
+    $('cfExtra').innerHTML = checkbox
+      ? `<label style="display:flex;gap:10px;align-items:center;font-size:13px;font-weight:600"><input type="checkbox" id="cfChk" style="width:18px;height:18px;accent-color:var(--gold)" />${esc(checkbox)}</label>` : '';
+    const y = $('cfYes'), n = $('cfNo');
+    y.textContent = yes; y.className = 'btn ' + (danger ? 'btn-danger' : 'btn-primary');
+    const m = $('modalConfirm'); m.classList.add('open');
+    const done = ok => {
+      const chk = $('cfChk'); const checked = chk ? chk.checked : false;
+      m.classList.remove('open'); y.onclick = n.onclick = null; resolve(ok ? { ok: true, checked } : null);
+    };
+    y.onclick = () => done(true); n.onclick = () => done(false);
+    n.focus();
+  });
+}
+
+function setTheme(t) {
+  document.documentElement.setAttribute('data-theme', t);
+  try { localStorage.setItem('pe_theme', t); } catch (e) {}
+  const s = $('themeIc'); if (s) s.innerHTML = ICONS[t === 'dark' ? 'sun' : 'moon'];
+}
+
+function lockBody() { document.body.classList.toggle('lock', $('drawer').classList.contains('open') || document.querySelector('.modal.open') !== null); }
+function calcPricing(sub, dt, dv, tt, tv) {
+  const r2 = n => Math.round(n * 100) / 100;
+  sub = Math.max(0, num(sub)); dv = Math.max(0, num(dv)); tv = Math.max(0, num(tv));
+  const disc = r2(Math.min(dt === 'AMOUNT' ? dv : sub * dv / 100, sub));
+  const tax = r2(tt === 'AMOUNT' ? tv : (sub - disc) * tv / 100);
+  return { sub: r2(sub), disc, tax, total: r2(sub - disc + tax), over: dt !== 'AMOUNT' && dv > 100 };
+}
+function pricingBox(p, subReadonly, taxDefault) {
+  const sel = id => `<select class="select input sm" id="${p}${id}" aria-label="Jenis"><option value="PERCENT">%</option><option value="AMOUNT">Rp</option></select>`;
+  return `<div class="pbox" id="${p}Box" data-p="${p}">
+    <div class="prow"><span>Sub total</span><div class="money"><span>Rp</span><input class="input sm" id="${p}Sub" type="number" min="0" step="any" ${subReadonly ? 'readonly tabindex="-1"' : ''} placeholder="0" /></div><b></b></div>
+    <div class="prow"><span>Diskon</span><div class="pin">${sel('DiscType')}<input class="input sm" id="${p}DiscVal" type="number" min="0" step="any" value="0" aria-label="Nilai diskon" /></div><b id="${p}DiscAmt">− Rp 0</b></div>
+    <div class="prow"><span>PPN</span><div class="pin">${sel('TaxType')}<input class="input sm" id="${p}TaxVal" type="number" min="0" step="any" value="${taxDefault || 0}" aria-label="Nilai PPN" /></div><b id="${p}TaxAmt">+ Rp 0</b></div>
+    <div class="prow total"><span>Total nilai</span><span></span><b id="${p}Total">Rp 0</b></div></div>`;
+}
+function readPricing(p) {
+  return { subtotal: $(p + 'Sub').value, discountType: $(p + 'DiscType').value, discountValue: $(p + 'DiscVal').value, taxType: $(p + 'TaxType').value, taxValue: $(p + 'TaxVal').value };
+}
+function refreshPricing(p) {
+  if (!$(p + 'Sub')) return null;
+  const x = readPricing(p), r = calcPricing(x.subtotal, x.discountType, x.discountValue, x.taxType, x.taxValue);
+  $(p + 'DiscAmt').textContent = '− ' + fmtRp(r.disc); $(p + 'TaxAmt').textContent = '+ ' + fmtRp(r.tax); $(p + 'Total').textContent = fmtRp(r.total);
+  $(p + 'DiscVal').style.borderColor = r.over ? '#c23a32' : '';
+  if (p === 'co' && $('coFootTotal')) $('coFootTotal').textContent = fmtRp(r.total);
+  return r;
+}
+/** Tampilan baca-saja rincian nilai (order / invoice). */
+function priceLines(x, total) {
+  if (x.Subtotal === '' || x.Subtotal === undefined || x.Subtotal === null) return '';
+  const pct = (t, v) => (t === 'PERCENT' ? ` (${num(v)}%)` : '');
+  return `<div class="pl"><div><span>Sub total</span><b>${fmtRp(x.Subtotal)}</b></div>
+    <div><span>Diskon${pct(x.DiscountType, x.DiscountValue)}</span><b>− ${fmtRp(x.DiscountAmount)}</b></div>
+    <div><span>PPN${pct(x.TaxType, x.TaxValue)}</span><b>+ ${fmtRp(x.TaxAmount)}</b></div>
+    <div class="t"><span>Total nilai</span><b>${fmtRp(total)}</b></div></div>`;
+}
+
+/* ============ Berkas (PDF / foto) ============ */
+function compressImage(file) {
+  return createImageBitmap(file).then(bmp => {
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const c = document.createElement('canvas'); c.width = Math.round(bmp.width * k); c.height = Math.round(bmp.height * k);
+    c.getContext('2d').drawImage(bmp, 0, 0, c.width, c.height);
+    return c.toDataURL('image/jpeg', 0.82);
+  }).catch(() => { throw new Error('Foto tidak dapat dibaca. Gunakan JPG/PNG atau PDF.'); });
+}
+function readFile(file, opt = {}) {
+  return new Promise((resolve, reject) => {
+    if (!file) return resolve('');
+    const isPdf = file.type === 'application/pdf' || /\.pdf$/i.test(file.name);
+    const isImg = /^image\//.test(file.type) || /\.(jpe?g|png|webp|heic)$/i.test(file.name);
+    if (!isPdf && !(opt.images && isImg)) return reject(new Error(`"${file.name}" harus berupa file PDF${opt.images ? ' atau foto' : ''}.`));
+    if (!isPdf) return compressImage(file).then(resolve, reject);
+    if (file.size > MAX_FILE_MB * 1024 * 1024) return reject(new Error(`"${file.name}" lebih dari ${MAX_FILE_MB} MB.`));
+    const r = new FileReader();
+    r.onload = () => resolve(r.result);
+    r.onerror = () => reject(new Error('Gagal membaca file.'));
+    r.readAsDataURL(file);
+  });
+}
+const fileField = (name, label, opt = {}) => {
+  const ph = opt.images ? 'Foto / PDF…' : 'Pilih file PDF…';
+  return `<label class="file"><input type="file" data-f="${esc(name)}" accept="${opt.images ? 'application/pdf,.pdf,image/*' : 'application/pdf,.pdf'}" data-ph="${ph}" /><span class="file-ic">${ic(opt.images ? 'camera' : 'upload', 'sm')}</span><span class="file-t"><b>${esc(label)}</b><em>${ph}</em></span></label>`;
+};
+const card = el => el.closest('[data-card]');
+const fld = (c, n) => c.querySelector(`[data-f="${n}"]`);
+const fval = (c, n) => { const e = fld(c, n); return e ? String(e.value || '').trim() : ''; };
+const today = () => new Date().toLocaleDateString('en-CA', { timeZone: TZ });
+
+/* ============ Auth ============ */
+$('togglePass').onclick = () => {
+  const p = $('loginPass'); const show = p.type === 'password';
+  p.type = show ? 'text' : 'password';
+  $('togglePass').innerHTML = ic(show ? 'eyeoff' : 'eye');
+};
+
+$('loginForm').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('loginError'); err.hidden = true;
+  const username = $('loginUser').value.trim(), password = $('loginPass').value;
+  if (!username || !password) { err.querySelector('span').textContent = 'Username dan password wajib diisi.'; err.hidden = false; return; }
+  const btn = $('loginBtn'); const label = btn.textContent;
+  btn.disabled = true; btn.textContent = 'Memverifikasi…';
+  try {
+    const user = await apiCall({ action: 'login', username, password }, { timeout: 45000 });
+    currentUser = user;
+    try { localStorage.setItem('sp_user', JSON.stringify(user)); } catch (e2) {}
+    showApp();
+  } catch (ex) {
+    err.querySelector('span').textContent = ex.message; err.hidden = false;
+  } finally { btn.disabled = false; btn.textContent = label; }
+};
+
+function forceLogout(msg) {
+  try { localStorage.removeItem('sp_user'); } catch (e) {}
+  currentUser = null; loaded = false; openId = null; focusBid = null;
+  clearInterval(autoTimer);
+  $('drawer').classList.remove('open'); $('appView').hidden = true; $('loginView').hidden = false;
+  try { stopScan(); } catch (e) {}
+  document.querySelectorAll('.modal.open').forEach(m => m.classList.remove('open'));
+  $('detBody').innerHTML = ''; $('printArea').innerHTML = ''; document.body.classList.remove('printing');
+  appData = EMPTY(); IDX = { items: {}, batches: {}, invoices: {}, receipts: {}, blob: {} };
+  lockBody(); showScanNotice();
+  if (msg) { const err = $('loginError'); err.querySelector('span').textContent = msg; err.hidden = false; }
+}
+function showScanNotice() { const n = $('scanNotice'); if (n) n.hidden = !pendingScan; }
+async function logout() {
+  try { await apiCall({ action: 'logout' }, { timeout: 8000 }); } catch (e) {}
+  forceLogout(); $('loginPass').value = '';
+}
+
+/* ============ Shell ============ */
+function showApp() {
+  $('loginView').hidden = true; $('appView').hidden = false;
+  const name = currentUser.fullName || currentUser.username;
+  $('userFullName').textContent = name;
+  $('userRoleBadge').textContent = roleLabel(currentUser.role);
+  $('avatar').textContent = name.trim().charAt(0).toUpperCase();
+  $('roleChip').innerHTML = `${ic('shield', 'sm')}${esc(roleLabel(currentUser.role))}`;
+  $('roleDesc').textContent = ROLE_INFO[currentUser.role] || '';
+  const h = Number(new Date().toLocaleString('en-US', { hour: 'numeric', hour12: false, timeZone: TZ })) % 24;
+  const g = h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam';
+  $('greeting').textContent = `${g}, ${name.split(' ')[0]}`;
+  $('btnNew').hidden = !roleIs('Admin/Sales');
+  $('navMine').hidden = currentUser.role === 'Management';
+  setTheme(document.documentElement.getAttribute('data-theme'));
+  F = { group: 'ALL', status: 'ALL', q: '' };
+  setView('orders');
+  renderAll(true);
+  loadDashboard();
+  clearInterval(autoTimer);
+  autoTimer = setInterval(() => {
+    if (document.hidden || !currentUser) return;
+    if ($('drawer').classList.contains('open') || document.querySelector('.modal.open')) return;
+    loadDashboard(true);
+  }, AUTO_REFRESH_MS);
+}
+
+function setView(v) {
+  view = v;
+  $('viewOrders').hidden = v !== 'orders';
+  $('viewStock').hidden = v !== 'stock';
+  $('viewActivity').hidden = v !== 'activity';
+  if (v === 'activity') renderActivity();
+  if (v === 'stock') renderStock();
+  syncNav();
+}
+function syncNav() {
+  document.querySelectorAll('.nav').forEach(b => {
+    let on = false;
+    if (b.dataset.view === 'activity') on = view === 'activity';
+    else if (b.dataset.view === 'stock') on = view === 'stock';
+    else if (view === 'orders' && b.dataset.group) on = b.dataset.group === F.group && F.status === 'ALL';
+    b.classList.toggle('on', on);
+  });
+}
+
+/* ============ Data ============ */
+function buildIndex() {
+  const g = rows => { const m = {}; rows.forEach(r => { (m[r.OrderID] = m[r.OrderID] || []).push(r); }); return m; };
+  IDX.items = g(appData.items); IDX.batches = g(appData.batches); IDX.invoices = g(appData.invoices); IDX.receipts = g(appData.receipts);
+  Object.values(IDX.items).forEach(a => a.sort((x, y) => num(x.LineNo) - num(y.LineNo)));
+  Object.values(IDX.batches).forEach(a => a.sort((x, y) => String(x.IssuedAt).localeCompare(String(y.IssuedAt))));
+  Object.values(IDX.invoices).forEach(a => a.sort((x, y) => String(x.RequestedAt).localeCompare(String(y.RequestedAt))));
+  Object.values(IDX.receipts).forEach(a => a.sort((x, y) => String(y.ReceivedAt).localeCompare(String(x.ReceivedAt))));
+  IDX.blob = {};
+  appData.orders.forEach(o => {
+    const id = o.OrderID;
+    IDX.blob[id] = [id, o.CustomerName, o.QuotNo, o.PONo, o.CreatedBy]
+      .concat((IDX.items[id] || []).flatMap(i => [i.PartCode, i.Description]))
+      .concat((IDX.batches[id] || []).flatMap(b => [b.BatchNo, b.BatchID, b.SJNo]))
+      .concat((IDX.invoices[id] || []).flatMap(i => [i.InvoiceNo, i.TaxInvoiceNo, i.ReceiptNo]))
+      .join(' ').toLowerCase();
+  });
+}
+const itemsOf = id => IDX.items[id] || [];
+const batchesOf = id => IDX.batches[id] || [];
+const invoicesOf = id => IDX.invoices[id] || [];
+const receiptsOf = id => IDX.receipts[id] || [];
+const linesOf = b => { try { return JSON.parse(b.Lines) || []; } catch (e) { return []; } };
+const bRank = b => ({ ISSUED: 1, VALIDATED: 2, SJ_CREATED: 3, DELIVERED: 4 })[b.Status] || 0;
+
+async function loadDashboard(silent = false) {
+  if (loading) { queued = true; return; }
+  loading = true;
+  if (!silent && !loaded) $('ordersList').innerHTML = '<div class="skel"></div><div class="skel"></div><div class="skel"></div>';
+  try {
+    appData = await apiCall({ action: 'getDashboardData' });
+    buildIndex();
+    loaded = true;
+    renderAll();
+    if (openId) renderDetail(true);
+    if (pendingScan) handleScan();
+  } catch (err) {
+    if (err.code !== 'SESSION_EXPIRED') {
+      if (!loaded) $('ordersList').innerHTML = `<div class="empty"><div class="eico">${ic('alert', 'lg')}</div><b>Gagal memuat data</b><span>${esc(err.message)}</span><button class="btn btn-ghost btn-sm" data-act="refresh" style="margin-top:8px">Coba lagi</button></div>`;
+      else if (!silent) toast(err.message, 'error');
+    }
+  } finally {
+    loading = false;
+    if (queued) { queued = false; loadDashboard(true); }
+  }
+}
+
+/* ============ Keadaan order (cermin logika server) ============ */
+function reqable(s) {
+  const open = s.batches.filter(b => !b.InvoiceID);
+  if (!open.length) return [];
+  if (s.mode === 'PARTIAL') return open.filter(b => bRank(b) >= 2);
+  const allIssued = s.total > 0 && s.issued >= s.total;
+  if (allIssued && s.batches.every(b => bRank(b) >= 2) && s.invoices.length === 0) return open;
+  return [];
+}
+function ostate(o) {
+  const items = itemsOf(o.OrderID), batches = batchesOf(o.OrderID), invoices = invoicesOf(o.OrderID);
+  const sum = k => r2(items.reduce((a, i) => a + num(i[k]), 0));
+  const delByItem = {};
+  batches.filter(b => b.Status === 'DELIVERED').forEach(b => linesOf(b).forEach(l => { delByItem[l.itemId] = r2((delByItem[l.itemId] || 0) + num(l.qty)); }));
+  const s = {
+    items, batches, invoices, mode: o.BillingMode || 'FULL', total: sum('Qty'), recv: sum('QtyReceived'), issued: sum('QtyIssued'),
+    delivered: r2(batches.filter(b => b.Status === 'DELIVERED').reduce((a, b) => a + num(b.TotalQty), 0)), delByItem,
+    invAmt: r2(invoices.filter(i => i.Status !== 'REQUESTED').reduce((a, i) => a + num(i.Amount), 0)),
+    paidAmt: r2(invoices.filter(i => i.Status === 'PAID').reduce((a, i) => a + num(i.Amount), 0))
+  };
+  s.reqable = reqable(s);
+  return s;
+}
+const invBatches = (s, inv) => { const ids = String(inv.BatchIDs || '').split(',').map(x => x.trim()).filter(Boolean); return s.batches.filter(b => ids.includes(b.BatchID)); };
+const finReady = (s, inv) => inv.Status === 'BILL_DELIVERED' && invBatches(s, inv).every(b => b.Status === 'DELIVERED');
+/* Pembayaran: COD (setelah barang dikirim) atau DP (uang muka %, atau nominal) */
+const isDP = o => o.PaymentTerm === 'DP';
+const dpPaid = o => (isDP(o) && o.DPStatus === 'PAID') ? num(o.DPPaidAmount) : 0;
+const invDeduct = (o, inv) => {
+  if (inv.Status === 'PAID') return num(inv.DPDeduction);
+  const tot = num(o.TotalValue), dp = dpPaid(o);
+  return (!dp || tot <= 0) ? 0 : Math.min(num(inv.Amount), r2(dp * num(inv.Amount) / tot));
+};
+const invBalance = (o, inv) => inv.Status === 'PAID' ? num(inv.PaidAmount) : r2(Math.max(0, num(inv.Amount) - invDeduct(o, inv)));
+function payInfo(o) {
+  const paidInv = r2(invoicesOf(o.OrderID).filter(i => i.Status === 'PAID').reduce((a, i) => a + num(i.PaidAmount), 0));
+  const dp = dpPaid(o);
+  return { planned: num(o.DPAmount), dp, paidInv, outstanding: r2(Math.max(0, num(o.TotalValue) - dp - paidInv)) };
+}
+const topOf = o => Math.max(0, Math.floor(num(o.TopDays)));
+const isCredit = o => o.PaymentTerm === 'CREDIT';
+const termLabel = o => isCredit(o) ? `Kredit TOP ${topOf(o)} hari`
+  : isDP(o) ? `DP ${o.DPType === 'PERCENT' ? fmtQ(o.DPValue) + '%' : fmtRp(o.DPValue)}${topOf(o) ? ` + sisa TOP ${topOf(o)} hari` : ''}` : 'COD';
+/* Gudang tidak boleh mengeluarkan barang order DP sebelum DP dicatat, kecuali disetujui Management */
+const releaseBlocked = o => isDP(o) && o.DPStatus !== 'PAID' && !o.ReleaseApprovedBy;
+const todayYMD = () => new Date(Date.now() + 7 * 3600e3).toISOString().slice(0, 10);
+/** Jatuh tempo invoice: { late: hari terlambat (>0), left: sisa hari } */
+function dueInfo(inv) {
+  if (!inv.DueDate || inv.Status === 'PAID') return null;
+  const d = Math.round((new Date(inv.DueDate + 'T00:00:00Z') - new Date(todayYMD() + 'T00:00:00Z')) / 86400e3);
+  return { late: d < 0 ? -d : 0, left: d >= 0 ? d : 0 };
+}
+const dueChip = inv => { const d = dueInfo(inv); if (!d) return ''; return d.late ? `<span style="color:#c23a32;font-weight:800">Jatuh tempo ${esc(fmtDate(inv.DueDate))} · terlambat ${d.late} hari</span>` : `<span>Jatuh tempo ${esc(fmtDate(inv.DueDate))}${d.left <= 7 ? ` · ${d.left} hari lagi` : ''}</span>`; };
+const overdueInvs = o => invoicesOf(o.OrderID).filter(i => { const d = dueInfo(i); return d && d.late > 0; });
+
+/** Daftar pekerjaan yang sedang menunggu, per peran. */
+function needs(o) {
+  const out = [], add = (role, text, tab) => out.push({ role, text, tab });
+  if (o.Status === 'CLOSED') return out;
+  if (o.Status === 'PO_QUOT_MISMATCH') { add('Admin/Sales', 'Konfirmasi selisih Qty Quotation vs PO', 'summary'); return out; }
+  const s = ostate(o);
+  if (isDP(o) && o.DPStatus !== 'PAID') {
+    if (!o.DPInvoiceUrl) add('Accounting', `Buat Invoice DP (${fmtRp(o.DPAmount)})`, 'billing');
+    else add('Finance', `Catat DP ${termLabel(o)} (${fmtRp(o.DPAmount)})`, 'billing');
+  }
+  if (s.recv < s.total) add('Warehause', `Terima barang (sisa ${fmtQ(s.total - s.recv)})`, 'gudang');
+  const stock = r2(s.recv - s.issued);
+  if (stock > 0 && (s.mode !== 'FULL' || s.recv >= s.total)) {
+    if (releaseBlocked(o)) {
+      add('Warehause', `Tunggu DP dicatat sebelum mengeluarkan barang (${fmtQ(stock)} di gudang)`, 'gudang');
+      add('Management', 'Setujui pengeluaran barang tanpa DP (pengecualian)', 'gudang');
+    } else add('Warehause', `Keluarkan barang (${fmtQ(stock)} di gudang)`, 'gudang');
+  }
+  const n = (arr) => arr.length;
+  const iss = s.batches.filter(b => b.Status === 'ISSUED');
+  if (n(iss)) add('Admin-Dokumen', `Validasi ${n(iss)} batch`, 'docs');
+  const noSJ = s.batches.filter(b => bRank(b) >= 3 && !b.SJNo);
+  if (n(noSJ)) add('Admin-Dokumen', `Input No. Surat Jalan (${n(noSJ)})`, 'docs');
+  if (s.reqable.length) add('Admin-Dokumen', 'Minta Invoice ke Accounting', 'billing');
+  const created = s.invoices.filter(i => i.Status === 'CREATED');
+  if (n(created)) add('Admin-Dokumen', `Terima dokumen invoice (${n(created)})`, 'billing');
+  const val = s.batches.filter(b => b.Status === 'VALIDATED');
+  if (n(val)) add('Admin-Pengiriman', `Buat Surat Jalan (${n(val)})`, 'docs');
+  const sj = s.batches.filter(b => b.Status === 'SJ_CREATED');
+  if (n(sj)) add('Admin-Pengiriman', `Kirim & upload tanda terima (${n(sj)})`, 'docs');
+  const rec = s.invoices.filter(i => i.Status === 'RECEIVED');
+  if (n(rec)) add('Admin-Pengiriman', `Antar tagihan (${n(rec)})`, 'billing');
+  const req = s.invoices.filter(i => i.Status === 'REQUESTED');
+  if (n(req)) add('Accounting', `Buat invoice & faktur pajak (${n(req)})`, 'billing');
+  const fin = s.invoices.filter(i => finReady(s, i));
+  if (n(fin)) add('Finance', `Konfirmasi penagihan (${n(fin)})`, 'billing');
+  return out;
+}
+const needsMine = o => currentUser && needs(o).some(n => roleIs(n.role) && (currentUser.role !== 'Management' || n.role === 'Management') && !(isSuper() && n.role === 'Management'));
+function tabNeedsAction(o, k) { return needs(o).some(n => n.tab === k && roleIs(n.role)); }
+function defaultTab(o) { const m = needs(o).find(n => roleIs(n.role)); return m ? m.tab : 'summary'; }
+
+function handleScan() {
+  const id = pendingScan; pendingScan = null;
+  try { history.replaceState(null, '', location.pathname); } catch (e) {}
+  if (!findBatch(id)) toast(`Batch "${id}" tidak ditemukan.`, 'error'); else openBatchByCode(id);
+}
+function findBatch(code) {
+  const c = String(code || '').trim().toLowerCase(); if (!c) return null;
+  return appData.batches.find(b => String(b.BatchID).toLowerCase() === c || String(b.BatchNo).toLowerCase() === c) || null;
+}
+function openBatchByCode(code) {
+  const b = findBatch(code); if (!b) return false;
+  openOrder(b.OrderID, roleIs('Warehause') && currentUser.role !== 'Administrator' ? 'gudang' : 'docs', b.BatchID);
+  return true;
+}
+
+/* ============ Pencarian & render daftar ============ */
+const badge = s => { const m = meta(s); return `<span class="badge tone-${m.tone}"><i></i>${esc(m.label)}</span>`; };
+const bBadge = s => { const m = BATCH_META[s] || { label: s, tone: 'slate' }; return `<span class="badge tone-${m.tone}"><i></i>${esc(m.label)}</span>`; };
+const iBadge = s => { const m = INV_META[s] || { label: s, tone: 'slate' }; return `<span class="badge tone-${m.tone}"><i></i>${esc(m.label)}</span>`; };
+
+function filtered() {
+  let l = appData.orders;
+  if (F.group === 'mine') l = l.filter(needsMine);
+  else if (F.group === 'overdue') l = l.filter(o => overdueInvs(o).length);
+  else if (F.group !== 'ALL' && GROUPS[F.group]) l = l.filter(o => GROUPS[F.group].test(o.Status));
+  if (F.status !== 'ALL') l = l.filter(o => o.Status === F.status);
+  const q = String(F.q || '').trim().toLowerCase();
+  if (q) l = l.filter(o => (IDX.blob[o.OrderID] || '').includes(q));
+  return l;
+}
+function renderAll() {
+  renderKpis(); renderFlow(); renderOrders(); syncNav();
+  if (view === 'stock') renderStock();
+  if (view === 'activity') renderActivity();
+}
+function renderKpis() {
+  const os = appData.orders;
+  const cnt = g => os.filter(o => GROUPS[g].test(o.Status)).length;
+  const mine = os.filter(needsMine).length;
+  const mgmt = currentUser && currentUser.role === 'Management';
+  const list = [{ k: 'ALL', label: 'Semua Order', n: os.length, tone: 'slate', icon: 'layout' }];
+  if (!mgmt || mine > 0) list.push({ k: 'mine', label: 'Perlu Aksi Saya', n: mine, tone: 'amber', icon: 'zap' });
+  Object.keys(GROUPS).forEach(g => list.push({ k: g, label: GROUPS[g].label, n: cnt(g), tone: GROUPS[g].tone, icon: GROUPS[g].icon }));
+  list.push({ k: 'overdue', label: 'Lewat Jatuh Tempo', n: os.filter(o => overdueInvs(o).length).length, tone: 'red', icon: 'alert' });
+  $('kpis').innerHTML = list.map(x => `<button class="kpi tone-${x.tone} ${F.group === x.k && F.status === 'ALL' ? 'on' : ''}" data-act="kpi" data-k="${x.k}"><div class="top"><span class="ico">${ic(x.icon)}</span></div><div class="num">${x.n}</div><div class="lab">${esc(x.label)}</div></button>`).join('');
+  $('cntAll').textContent = os.length; $('cntMine').textContent = mine; $('cntMine').classList.toggle('hot', mine > 0);
+  document.querySelectorAll('[data-cnt]').forEach(el => { el.textContent = cnt(el.dataset.cnt); });
+}
+function renderFlow() {
+  const counts = {}; appData.orders.forEach(o => { counts[o.Status] = (counts[o.Status] || 0) + 1; });
+  $('flow').innerHTML = `<div class="flow-head"><h3>Sebaran status order</h3><span class="hint">${appData.orders.length} order · klik status untuk menyaring</span></div>
+    <div class="flow-bar">${STATUS_ORDER.filter(s => counts[s]).map(s => `<i class="tone-${meta(s).tone}" style="flex:${counts[s]}" title="${esc(meta(s).label)}: ${counts[s]}"></i>`).join('')}</div>
+    <div class="flow-leg">${STATUS_ORDER.map(s => `<button class="tone-${meta(s).tone} ${F.status === s ? 'on' : ''}" data-act="statusFilter" data-s="${s}"><i></i>${esc(meta(s).label)} <b>${counts[s] || 0}</b></button>`).join('')}</div>`;
+}
+function renderActiveFilters() {
+  const chips = [];
+  if (F.group !== 'ALL') chips.push(`<span class="fchip">${esc(F.group === 'mine' ? 'Perlu aksi saya' : F.group === 'overdue' ? 'Lewat jatuh tempo' : (GROUPS[F.group] || {}).label)}<button data-act="clearFilter" data-k="group" aria-label="Hapus filter">${ic('x', 'sm')}</button></span>`);
+  if (F.status !== 'ALL') chips.push(`<span class="fchip">${esc(meta(F.status).label)}<button data-act="clearFilter" data-k="status" aria-label="Hapus filter">${ic('x', 'sm')}</button></span>`);
+  $('activeFilters').innerHTML = chips.join('');
+}
+function renderJobHits() {
+  const q = String(F.q || '').trim().toLowerCase(); const box = $('jobHits');
+  if (!q || !loaded) { box.hidden = true; return; }
+  const hits = appData.batches.filter(b => [b.BatchNo, b.BatchID, b.SJNo].join(' ').toLowerCase().includes(q)).slice(0, 8);
+  if (!hits.length) { box.hidden = true; return; }
+  box.hidden = false;
+  box.innerHTML = `<h4>Batch pengeluaran ditemukan</h4>` + hits.map(b => {
+    const o = appData.orders.find(x => x.OrderID === b.OrderID) || {};
+    return `<button class="jobhit" data-act="openBatch" data-order="${esc(b.OrderID)}" data-bid="${esc(b.BatchID)}"><b>${esc(b.BatchNo)} ${bBadge(b.Status)}</b><span class="mono hint">${esc(b.BatchID)}</span><span class="m"><span>${esc(o.CustomerName || '')}</span><span>PO ${esc(o.PONo || '')}</span>${b.SJNo ? `<span>SJ ${esc(b.SJNo)}</span>` : ''}<span>${fmtQ(b.TotalQty)} pcs</span></span></button>`;
+  }).join('');
+}
+const pbar = (lab, v, t, g) => `<div class="pbar"><span>${lab}</span><div class="mini ${g ? 'g' : ''}"><i style="width:${t ? Math.min(100, v / t * 100) : 0}%"></i></div><b>${fmtQ(v)}/${fmtQ(t)}</b></div>`;
+function orderRow(o) {
+  const m = meta(o.Status), s = ostate(o), nd = needs(o), mine = needsMine(o);
+  return `<div class="orow" data-act="open" data-id="${esc(o.OrderID)}" tabindex="0" role="button">
+    <div><div class="oid">${esc(o.OrderID)}</div><div class="cust">${esc(o.CustomerName)}</div><span class="mode-pill">${esc(MODE_LABEL[s.mode] || s.mode)}</span></div>
+    <div class="docs-c"><div>Quot: <b>${esc(o.QuotNo)}</b></div><div>PO: <b>${esc(o.PONo)}</b></div><div>${fmtRp(o.TotalValue)} · <b>${esc(termLabel(o))}</b></div><div>Sisa bayar: <b>${fmtRp(payInfo(o).outstanding)}</b>${overdueInvs(o).length ? ' <b style="color:#c23a32">· lewat tempo</b>' : ''}</div></div>
+    <div class="prog">${pbar('Diterima', s.recv, s.total)}${pbar('Keluar', s.issued, s.total)}${pbar('Terkirim', s.delivered, s.total, true)}</div>
+    <div class="status-c tone-${m.tone}">${badge(o.Status)}<div class="segs">${STEPS.map((_, i) => `<i class="${i <= m.stage ? 'f' : ''}"></i>`).join('')}</div>
+      ${o.Status === 'PO_QUOT_MISMATCH' && o.RevisionReason ? `<div class="reason">${esc(o.RevisionReason)}</div>` : ''}
+      <div class="needs">${nd.slice(0, 3).map(n => `<span class="${roleIs(n.role) ? 'me' : ''}">${esc(roleLabel(n.role))}: ${esc(n.text)}</span>`).join('')}</div></div>
+    <div class="act-c">${mine ? '<span class="need">Perlu aksi</span>' : ''}<button class="btn btn-ghost btn-sm btn-open" tabindex="-1" type="button">Buka</button></div>
+  </div>`;
+}
+function renderOrders() {
+  renderJobHits(); renderActiveFilters();
+  if (!loaded) return;
+  const list = filtered();
+  if (!list.length) {
+    $('ordersList').innerHTML = `<div class="empty"><div class="eico">${ic('inbox', 'lg')}</div><b>${appData.orders.length ? 'Tidak ada order yang cocok' : 'Belum ada order sparepart'}</b><span>${appData.orders.length ? 'Ubah kata kunci atau filter.' : (roleIs('Admin/Sales') ? 'Mulai dengan “Input Quotation & PO”.' : 'Order akan muncul setelah Admin/Sales menginput Quotation & PO.')}</span></div>`;
+    return;
+  }
+  $('ordersList').innerHTML = list.map(orderRow).join('');
+}
+
+/* ---------- Stok gudang ---------- */
+function renderStock() {
+  if (!loaded) { $('stockList').innerHTML = '<div class="skel"></div>'; return; }
+  const q = String($('stockSearch').value || '').trim().toLowerCase();
+  const rows = [];
+  appData.orders.filter(o => o.Status !== 'CLOSED' && o.Status !== 'PO_QUOT_MISMATCH').forEach(o => {
+    itemsOf(o.OrderID).forEach(i => {
+      const stock = r2(num(i.QtyReceived) - num(i.QtyIssued));
+      if (stock <= 0) return;
+      if (q && ![i.PartCode, i.Description, o.CustomerName, o.PONo, o.OrderID].join(' ').toLowerCase().includes(q)) return;
+      rows.push({ o, i, stock });
+    });
+  });
+  if (!rows.length) { $('stockList').innerHTML = `<div class="empty"><div class="eico">${ic('package', 'lg')}</div><b>Tidak ada stok di gudang</b><span>Barang yang sudah diterima dan belum dikeluarkan akan tampil di sini.</span></div>`; return; }
+  const tot = r2(rows.reduce((a, r) => a + r.stock, 0));
+  $('stockList').innerHTML = `<div class="tblwrap"><table class="tbl"><thead><tr><th>Kode Barang</th><th>Uraian</th><th>Customer / PO</th><th class="r">Diterima</th><th class="r">Keluar</th><th class="r">Stok</th></tr></thead><tbody>
+    ${rows.map(r => `<tr class="click" data-act="openTabOrder" data-id="${esc(r.o.OrderID)}" data-tab="gudang"><td class="code">${esc(r.i.PartCode)}</td><td>${esc(r.i.Description)}</td><td><b>${esc(r.o.CustomerName)}</b><br><span class="hint">PO ${esc(r.o.PONo)} · ${esc(MODE_LABEL[r.o.BillingMode] || '')}</span></td><td class="r">${fmtQ(r.i.QtyReceived)}</td><td class="r">${fmtQ(r.i.QtyIssued)}</td><td class="r"><b>${fmtQ(r.stock)}</b></td></tr>`).join('')}
+    </tbody><tfoot><tr><td colspan="5">Total stok di gudang</td><td class="r">${fmtQ(tot)}</td></tr></tfoot></table></div>`;
+}
+
+/* ---------- Aktivitas ---------- */
+function logItem(l, showOrder) {
+  const mm = LOG_META[l.Action] || ['activity', 'slate'];
+  return `<div class="tl-item tone-${mm[1]}"><div class="tl-ico">${ic(mm[0], 'sm')}</div><div><div class="t1">${esc(LOG_TITLE[l.Action] || l.Action)}${showOrder && l.OrderID && l.OrderID !== '-' ? ` <span class="mono" data-act="open" data-id="${esc(l.OrderID)}">${esc(l.OrderID)}</span>` : ''}</div>
+    <div class="t2">${esc(l.Details)}</div><div class="t2" style="color:var(--muted)">${esc(l.User)} · ${esc(roleLabel(l.Role))}</div></div><time>${esc(fmtDT(l.Timestamp))}</time></div>`;
+}
+function renderActivity() {
+  const logs = appData.logs;
+  if (!logs.length) { $('activityList').innerHTML = `<div class="empty"><div class="eico">${ic('activity', 'lg')}</div><b>Belum ada aktivitas</b></div>`; return; }
+  let day = '', h = '';
+  logs.forEach(l => { const d = dayKey(l.Timestamp); if (d !== day) { day = d; h += `<div class="tl-day">${esc(d)}</div>`; } h += logItem(l, true); });
+  $('activityList').innerHTML = h;
+}
+
+/* ============ Drawer detail order ============ */
+function openOrder(id, tab, bid) {
+  const o = appData.orders.find(x => x.OrderID === id); if (!o) return;
+  openId = id; focusBid = bid || null;
+  openTab = tab || defaultTab(o);
+  renderDetail(false);
+  $('drawer').classList.add('open'); $('drawer').setAttribute('aria-hidden', 'false'); lockBody();
+}
+function closeDrawer() { openId = null; focusBid = null; $('drawer').classList.remove('open'); $('drawer').setAttribute('aria-hidden', 'true'); lockBody(); }
+function tabsFor(o) {
+  const t = [{ k: 'summary', label: 'Ringkasan' }, { k: 'items', label: 'Barang' }, { k: 'gudang', label: 'Gudang & QR' },
+    { k: 'docs', label: 'Dokumen & Kirim' }, { k: 'billing', label: 'Invoice & Tagihan' }, { k: 'history', label: 'Riwayat' }];
+  if (isSuper()) t.push({ k: 'admin', label: 'Super Admin' });
+  return t;
+}
+function stepper(o) {
+  const m = meta(o.Status), closed = o.Status === 'CLOSED';
+  return STEPS.map((s, i) => `<div class="step tone-${m.tone} ${(closed ? i <= m.stage : i < m.stage) ? 'done' : i === m.stage ? 'cur' : ''}"><div class="dot">${(closed ? i <= m.stage : i < m.stage) ? ic('check', 'sm') : i + 1}</div>${esc(s)}</div>`).join('');
+}
+function renderDetail(keepScroll) {
+  const o = appData.orders.find(x => x.OrderID === openId);
+  if (!o) { closeDrawer(); return; }
+  const sc = $('detBody').scrollTop;
+  $('detId').textContent = o.OrderID;
+  $('detTitle').textContent = o.CustomerName;
+  $('detMeta').innerHTML = `${badge(o.Status)}<span class="mode-pill">${esc(MODE_LABEL[o.BillingMode] || o.BillingMode)}</span><span class="hint">PO ${esc(o.PONo)} · Quot ${esc(o.QuotNo)}</span>`;
+  $('detStepper').innerHTML = stepper(o);
+  const tabs = tabsFor(o);
+  if (!tabs.some(t => t.k === openTab)) openTab = 'summary';
+  $('detTabs').innerHTML = tabs.map(t => `<button class="tab ${openTab === t.k ? 'on' : ''}" data-act="tab" data-k="${t.k}" role="tab">${esc(t.label)}${tabNeedsAction(o, t.k) ? '<span class="dotn"></span>' : ''}</button>`).join('');
+  const fn = { summary: tabSummary, items: tabItems, gudang: tabGudang, docs: tabDocs, billing: tabBilling, history: tabHistory, admin: tabAdmin }[openTab];
+  $('detBody').innerHTML = fn(o);
+  hydrateIcons($('detBody')); drawQRs(o); prefillPricing();
+  $('detBody').scrollTop = keepScroll ? sc : 0;
+  if (focusBid) {
+    const el = document.querySelector(`[data-bid="${CSS.escape(focusBid)}"].bcard`);
+    if (el) { el.classList.add('focus'); if (!keepScroll) { el.classList.add('flash'); el.scrollIntoView({ block: 'center' }); } }
+  }
+}
+
+const docLink = (url, label, icon = 'file') => safeUrl(url)
+  ? `<a class="doc" href="${esc(safeUrl(url))}" target="_blank" rel="noopener">${ic(icon, 'sm')}${esc(label)}</a>`
+  : `<span class="doc off">${ic(icon, 'sm')}${esc(label)} · belum ada</span>`;
+const wait = t => `<div class="waitbox">${ic('clock', 'sm')}<span>${esc(t)}</span></div>`;
+
+/* ---------- Tab: Ringkasan ---------- */
+function tabSummary(o) {
+  const s = ostate(o), nd = needs(o), mine = nd.filter(n => roleIs(n.role));
+  let h = '';
+  if (o.Status === 'PO_QUOT_MISMATCH') {
+    h += `<div class="callout tone-red">${ic('alert')}<div class="body"><b>Qty Quotation tidak sama dengan Total Qty PO</b><p>${esc(o.RevisionReason)}. Order ditahan sampai Admin/Sales mengonfirmasi bahwa selisih ini benar.</p>
+      ${roleIs('Admin/Sales') ? `<button class="btn btn-warn btn-sm" data-act="verifyQuot" data-id="${esc(o.OrderID)}">${ic('check', 'sm')}Konfirmasi Qty sudah sesuai</button>` : ''}</div></div>`;
+  } else if (mine.length) {
+    h += `<div class="callout tone-amber">${ic('zap')}<div class="body"><b>Perlu aksi Anda</b><p>${mine.map(n => esc(n.text)).join(' · ')}</p><button class="btn btn-gold btn-sm" data-act="tab" data-k="${mine[0].tab}">Buka tahap ini</button></div></div>`;
+  } else if (nd.length) {
+    h += `<div class="callout tone-slate">${ic('clock')}<div class="body"><b>Sedang menunggu</b><p>${nd.map(n => `${esc(roleLabel(n.role))}: ${esc(n.text)}`).join(' · ')}</p></div></div>`;
+  } else if (o.Status === 'CLOSED') {
+    h += `<div class="callout tone-green">${ic('circlecheck')}<div class="body"><b>Order selesai</b><p>Semua barang terkirim dan seluruh invoice sudah dibayar.</p></div></div>`;
+  }
+  const stat = (lab, v, t, tone) => `<div class="pstat tone-${tone}"><div>${lab}</div><b>${fmtQ(v)}</b> <span style="display:inline">/ ${fmtQ(t)}</span><div class="mini ${tone === 'green' ? 'g' : ''}"><i style="width:${t ? Math.min(100, v / t * 100) : 0}%"></i></div></div>`;
+  h += `<div class="card sec"><h3>${ic('package')}Progres barang</h3><div class="pstats" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">
+    ${stat('Diterima gudang', s.recv, s.total, 'blue')}${stat('Dikeluarkan', s.issued, s.total, 'indigo')}${stat('Terkirim ke customer', s.delivered, s.total, 'green')}</div>
+    <div class="pl" style="margin-top:12px"><div><span>Nilai order</span><b>${fmtRp(o.TotalValue)}</b></div><div><span>Pembayaran</span><b>${esc(termLabel(o))}</b></div>${isDP(o) ? `<div><span>DP diterima</span><b>${fmtRp(payInfo(o).dp)}</b></div>` : ''}<div><span>Sudah di-invoice</span><b>${fmtRp(s.invAmt)}</b></div><div><span>Dibayar via invoice</span><b>${fmtRp(payInfo(o).paidInv)}</b></div><div class="t"><span>Sisa pembayaran</span><b>${fmtRp(payInfo(o).outstanding)}</b></div></div></div>`;
+  h += `<div class="card sec"><h3>${ic('clipboard')}Data order</h3><dl class="kv">
+    <div><dt>Customer</dt><dd>${esc(o.CustomerName)}</dd></div><div><dt>Order ID</dt><dd class="mono">${esc(o.OrderID)}</dd></div>
+    <div><dt>No. Quotation</dt><dd>${esc(o.QuotNo)} <span class="hint">· ${fmtQ(o.QuotTotalQty)} qty</span></dd></div><div><dt>No. PO</dt><dd>${esc(o.PONo)} <span class="hint">· ${fmtQ(o.POTotalQty)} qty</span></dd></div>
+    <div class="full"><dt>Opsi pengiriman &amp; pembayaran</dt><dd>${esc(MODE_LABEL[s.mode])}<br><span class="hint" style="font-weight:500">${esc(MODE_DESC[s.mode])}</span></dd></div>
+    <div><dt>Diinput oleh</dt><dd>${esc(o.CreatedBy)} <span class="hint">· ${esc(fmtDT(o.CreatedAt))}</span></dd></div>
+    ${o.Notes ? `<div class="full"><dt>Catatan</dt><dd class="pre">${esc(o.Notes)}</dd></div>` : ''}</dl>
+    <div class="docrow" style="margin-top:14px">${docLink(o.QuotFileUrl, 'PDF Quotation')}${docLink(o.POFileUrl, 'PDF PO Customer')}</div></div>`;
+  h += `<div class="card sec"><h3>${ic('wallet')}Rincian nilai order</h3>${priceLines(o, o.TotalValue)}</div>`;
+  return h;
+}
+
+/* ---------- Tab: Barang ---------- */
+function tabItems(o) {
+  const s = ostate(o);
+  const tot = k => r2(s.items.reduce((a, i) => a + num(i[k]), 0));
+  return `<div class="card sec"><h3>${ic('list')}Daftar barang pada PO</h3><div class="tblwrap"><table class="tbl"><thead><tr><th>#</th><th>Kode Barang</th><th>Uraian</th><th class="r">Qty</th><th class="r">@ Harga</th><th class="r">Total Harga</th><th class="r">Diterima</th><th class="r">Keluar</th><th class="r">Stok</th><th class="r">Terkirim</th></tr></thead><tbody>
+    ${s.items.map(i => { const stock = r2(num(i.QtyReceived) - num(i.QtyIssued)); return `<tr><td>${esc(i.LineNo)}</td><td class="code">${esc(i.PartCode)}</td><td>${esc(i.Description)}</td><td class="r">${fmtQ(i.Qty)}</td><td class="r">${fmtRp(i.UnitPrice)}</td><td class="r">${fmtRp(i.LineTotal)}</td><td class="r">${fmtQ(i.QtyReceived)}</td><td class="r">${fmtQ(i.QtyIssued)}</td><td class="r">${stock > 0 ? `<b>${fmtQ(stock)}</b>` : '0'}</td><td class="r">${fmtQ(s.delByItem[i.ItemID] || 0)}</td></tr>`; }).join('')}
+    </tbody><tfoot><tr><td colspan="3">Total</td><td class="r">${fmtQ(tot('Qty'))}</td><td></td><td class="r">${fmtRp(tot('LineTotal'))}</td><td class="r">${fmtQ(tot('QtyReceived'))}</td><td class="r">${fmtQ(tot('QtyIssued'))}</td><td class="r">${fmtQ(r2(s.recv - s.issued))}</td><td class="r">${fmtQ(s.delivered)}</td></tr></tfoot></table></div>
+    <div style="margin-top:14px">${priceLines(o, o.TotalValue)}</div></div>`;
+}
+
+/* ---------- QR ---------- */
+function scanLink(bid) {
+  return location.protocol.startsWith('http') ? `${location.origin}${location.pathname}?b=${encodeURIComponent(bid)}` : bid;
+}
+function drawQRs(o) {
+  if (typeof QRCode === 'undefined') return;
+  batchesOf(o.OrderID).forEach(b => {
+    const el = document.getElementById('qr_' + b.BatchID);
+    if (!el) return;
+    el.innerHTML = '';
+    try { new QRCode(el, { text: scanLink(b.BatchID), width: 112, height: 112, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+  });
+}
+const qrBox = b => `<div class="qrbox"><div class="q" id="qr_${esc(b.BatchID)}"></div><div class="stno mono">${esc(b.BatchNo)}</div>
+  <div class="row"><button class="btn btn-ghost btn-sm" data-act="printLabel" data-id="${esc(b.OrderID)}" data-bid="${esc(b.BatchID)}" type="button">${ic('printer', 'sm')}Label</button>
+  <button class="btn btn-ghost btn-sm" data-act="dlQR" data-bid="${esc(b.BatchID)}" type="button" aria-label="Unduh QR">${ic('download', 'sm')}</button></div></div>`;
+const linesHtml = b => `<div class="lines">${linesOf(b).map(l => `<div><span><b class="mono">${esc(l.partCode)}</b> ${esc(l.description)}</span><b>× ${fmtQ(l.qty)}</b></div>`).join('')}</div>`;
+
+/* ---------- Tab: Gudang & QR ---------- */
+function tabGudang(o) {
+  const s = ostate(o);
+  const can = roleIs('Warehause') && o.Status !== 'CLOSED' && o.Status !== 'PO_QUOT_MISMATCH';
+  const out = s.items.filter(i => r2(num(i.Qty) - num(i.QtyReceived)) > 0);
+  const stockItems = s.items.filter(i => r2(num(i.QtyReceived) - num(i.QtyIssued)) > 0);
+  let h = '';
+  if (o.Status === 'PO_QUOT_MISMATCH') h += `<div class="callout tone-red">${ic('alert')}<div class="body"><b>Order ditahan</b><p>Menunggu Admin/Sales mengonfirmasi selisih Qty Quotation vs PO.</p></div></div>`;
+
+  h += `<div class="card sec tone-blue"><h3>${ic('inbox')}Penerimaan barang (bukti Delivery Note)</h3>`;
+  if (can && out.length) {
+    h += `<div class="panelbox" data-card="recv"><div class="ttl">${ic('inbox', 'sm')}Barang yang diterima kali ini</div>
+      <div class="recv-grid">${out.map(i => { const left = r2(num(i.Qty) - num(i.QtyReceived)); return `<div class="recv-row"><div><b class="mono">${esc(i.PartCode)}</b> ${esc(i.Description)}<small>Pesan ${fmtQ(i.Qty)} · sudah diterima ${fmtQ(i.QtyReceived)} · sisa <b>${fmtQ(left)}</b></small></div>
+        <input class="input sm" type="number" min="0" max="${left}" step="any" inputmode="decimal" data-item="${esc(i.ItemID)}" data-max="${left}" placeholder="0" aria-label="Qty diterima ${esc(i.PartCode)}" /></div>`; }).join('')}</div>
+      <div class="grid2"><div class="field"><label>No. Delivery Note supplier</label><input class="input sm" data-f="dnNo" placeholder="mis. DN-2026-0123" autocomplete="off" /></div>
+        <div class="field"><label>Bukti Delivery Note (wajib)</label>${fileField('dn', 'Upload / foto Delivery Note', { images: true })}</div></div>
+      <div class="field"><label>Catatan (opsional)</label><input class="input sm" data-f="note" placeholder="kondisi barang, selisih, dll." /></div>
+      <div class="row"><button class="btn btn-primary" data-act="recvGoods" data-id="${esc(o.OrderID)}" type="button">${ic('check', 'sm')}Simpan penerimaan</button>
+        <button class="btn btn-ghost btn-sm" data-act="fillAll" type="button">Isi semua sisa</button></div></div>`;
+  } else if (!out.length) h += `<div class="callout tone-green">${ic('circlecheck')}<div class="body"><b>Seluruh barang sudah diterima gudang</b></div></div>`;
+  else h += wait('Penerimaan barang dilakukan oleh Warehouse.');
+  const rc = receiptsOf(o.OrderID);
+  h += rc.length ? `<div style="margin-top:14px">${rc.map(r => {
+    const ls = (() => { try { return JSON.parse(r.Lines) || []; } catch (e) { return []; } })();
+    return `<div class="rcpt"><div class="tl-ico">${ic('inbox', 'sm')}</div><div><div style="font-weight:700;font-size:13px">${ls.map(l => `${esc(l.partCode)} × ${fmtQ(l.qty)}`).join(', ')}</div>
+      <div class="hint">${esc(r.ReceivedBy)} · ${esc(fmtDT(r.ReceivedAt))}${r.SupplierDNNo ? ` · DN ${esc(r.SupplierDNNo)}` : ''}${r.Notes ? ` · ${esc(r.Notes)}` : ''}</div></div>${docLink(r.DeliveryNoteUrl, 'Delivery Note')}</div>`;
+  }).join('')}</div>` : `<p class="hint" style="margin-top:10px">Belum ada penerimaan barang.</p>`;
+  h += `</div>`;
+
+  h += `<div class="card sec tone-indigo"><h3>${ic('qr')}Pengeluaran barang (QR khusus per batch)</h3>`;
+  if (isDP(o) && o.ReleaseApprovedBy && o.DPStatus !== 'PAID') h += `<div class="callout tone-green">${ic('circlecheck')}<div class="body"><b>Pengeluaran disetujui Management</b><p>${esc(o.ReleaseApprovedBy)} · ${esc(fmtDT(o.ReleaseApprovedAt))} — ${esc(o.ReleaseNote)}</p></div></div>`;
+  if (s.mode === 'FULL' && s.recv < s.total && o.Status !== 'CLOSED') {
+    h += `<div class="callout tone-amber">${ic('alert')}<div class="body"><b>Opsi Keseluruhan</b><p>Seluruh barang harus diterima dulu (${fmtQ(s.recv)} / ${fmtQ(s.total)}), lalu dikeluarkan sekaligus dalam satu batch.</p></div></div>`;
+  } else if (releaseBlocked(o) && o.Status !== 'CLOSED' && o.Status !== 'PO_QUOT_MISMATCH') {
+    h += `<div class="callout tone-amber">${ic('alert')}<div class="body"><b>Pengeluaran barang ditahan — menunggu DP</b><p>Order ini memakai DP (${esc(termLabel(o))}, ${fmtRp(o.DPAmount)}). Barang baru boleh dikeluarkan setelah Finance mencatat DP, atau setelah Management memberi persetujuan khusus.</p></div></div>`;
+    if (roleIs('Management')) h += `<div class="panelbox" data-card="rel" style="margin-top:12px"><div class="ttl">${ic('check', 'sm')}Setujui pengeluaran barang sebelum DP diterima</div>
+      <div class="field"><label>Alasan persetujuan (wajib)</label><input class="input sm" data-f="relNote" placeholder="mis. customer langganan, DP menyusul" /></div>
+      <div class="row"><button class="btn btn-warn" data-act="approveRelease" data-id="${esc(o.OrderID)}" type="button">${ic('check', 'sm')}Setujui pengeluaran</button></div></div>`;
+  } else if (can && stockItems.length) {
+    const full = s.mode === 'FULL';
+    h += `<div class="panelbox" data-card="issue"><div class="ttl">${ic('qr', 'sm')}Barang yang dikeluarkan${full ? ' (keseluruhan — semua barang sekaligus)' : ' (bisa sebagian)'}</div>
+      <div class="recv-grid">${stockItems.map(i => { const st = r2(num(i.QtyReceived) - num(i.QtyIssued)); return `<div class="recv-row"><div><b class="mono">${esc(i.PartCode)}</b> ${esc(i.Description)}<small>Stok gudang <b>${fmtQ(st)}</b></small></div>
+        <input class="input sm" type="number" min="0" max="${st}" step="any" inputmode="decimal" data-item="${esc(i.ItemID)}" data-max="${st}" ${full ? `value="${st}" readonly` : ''} placeholder="0" aria-label="Qty keluar ${esc(i.PartCode)}" /></div>`; }).join('')}</div>
+      <div class="field"><label>Catatan (opsional)</label><input class="input sm" data-f="note" placeholder="mis. dibawa kurir, packing, dll." /></div>
+      <div class="row"><button class="btn btn-primary" data-act="issueGoods" data-id="${esc(o.OrderID)}" type="button">${ic('qr', 'sm')}Keluarkan &amp; buat QR</button>
+        ${full ? '' : '<button class="btn btn-ghost btn-sm" data-act="fillAll" type="button">Isi semua stok</button>'}</div></div>`;
+  } else if (!stockItems.length) h += wait(s.issued >= s.total && s.total ? 'Seluruh barang sudah dikeluarkan.' : 'Belum ada stok di gudang untuk dikeluarkan.');
+  else h += wait('Pengeluaran barang dilakukan oleh Warehouse.');
+  if (s.batches.length) {
+    h += `<div style="display:grid;gap:12px;margin-top:14px">${s.batches.slice().reverse().map(b => `<div class="card bcard" data-bid="${esc(b.BatchID)}"><div class="bmain"><h4>${esc(b.BatchNo)} ${bBadge(b.Status)}</h4>
+      <div class="sub"><span>${ic('user', 'sm')}${esc(b.IssuedBy)}</span><span>${ic('clock', 'sm')}${esc(fmtDT(b.IssuedAt))}</span><span>${fmtQ(b.TotalQty)} pcs</span></div>${linesHtml(b)}${b.Notes ? `<p class="hint" style="margin-top:8px">${esc(b.Notes)}</p>` : ''}
+      <button class="btn btn-ghost btn-sm" style="margin-top:10px" data-act="openBatch" data-order="${esc(b.OrderID)}" data-bid="${esc(b.BatchID)}" type="button">Lihat dokumen &amp; pengiriman →</button></div>${qrBox(b)}</div>`).join('')}</div>`;
+  } else h += `<p class="hint" style="margin-top:10px">Belum ada batch yang dikeluarkan.</p>`;
+  h += `</div>`;
+  return h;
+}
+
+/* ---------- Tab: Dokumen & Kirim ---------- */
+function bflow(steps) {
+  const cur = steps.findIndex(x => !x.done);
+  return `<div class="bflow">${steps.map((x, i) => `<div class="bs ${x.done ? 'done' : i === cur ? 'cur' : ''}"><div class="d">${x.done ? ic('check', 'sm') : i + 1}</div>${esc(x.label)}${x.by ? `<br><small style="font-weight:500">${esc(x.by)}${x.at ? ' · ' + esc(fmtDT(x.at)) : ''}</small>` : ''}</div>`).join('')}</div>`;
+}
+function batchActions(o, b) {
+  const r = bRank(b), id = esc(o.OrderID), bid = esc(b.BatchID); let h = '';
+  if (o.Status === 'CLOSED') return '';
+  if (r === 1) {
+    h += roleIs('Admin-Dokumen')
+      ? `<div class="panelbox wide" data-card="v_${bid}"><div class="ttl">${ic('clipboard', 'sm')}Siapkan &amp; validasi sparepart (cocokkan dengan label QR)</div>
+        <div class="ulist">${linesOf(b).map(l => `<label class="ucheck"><input type="checkbox" class="vchk" /><span><b class="mono">${esc(l.partCode)}</b> ${esc(l.description)} <em>× ${fmtQ(l.qty)}</em></span></label>`).join('')}</div>
+        <div class="field"><label>Catatan validasi (opsional)</label><input class="input sm" data-f="note" placeholder="mis. kemasan, kelengkapan dokumen" /></div>
+        <div class="row"><button class="btn btn-primary" data-act="validateBatch" data-id="${id}" data-bid="${bid}" type="button" disabled>${ic('check', 'sm')}Validasi &amp; minta Surat Jalan</button><span class="hint">Centang semua barang untuk mengaktifkan tombol.</span></div></div>`
+      : wait('Menunggu Admin-Dokumen memvalidasi sparepart (scan QR) dan meminta Surat Jalan.');
+  }
+  if (r === 2) {
+    h += roleIs('Admin-Pengiriman')
+      ? `<div class="panelbox wide" data-card="sj_${bid}"><div class="ttl">${ic('file', 'sm')}Buat Surat Jalan sparepart</div>
+        <div class="grid2"><div class="field"><label>PDF Surat Jalan</label>${fileField('sj', 'Upload Surat Jalan')}</div>
+        <div class="field"><label>No. Surat Jalan (opsional, bisa diisi Admin-Dokumen)</label><input class="input sm" data-f="sjNo" placeholder="mis. SJ/PE/2026/11/0001" autocomplete="off" /></div></div>
+        <div class="row"><button class="btn btn-primary" data-act="createSJ" data-id="${id}" data-bid="${bid}" type="button">${ic('upload', 'sm')}Simpan Surat Jalan</button></div></div>`
+      : wait('Menunggu Admin-Pengiriman membuat Surat Jalan.');
+  }
+  if (r === 3) {
+    h += roleIs('Admin-Pengiriman')
+      ? `<div class="panelbox wide" data-card="dl_${bid}"><div class="ttl">${ic('truck', 'sm')}Bukti pengiriman — tanda terima sparepart dari customer</div>
+        <div class="grid2"><div class="field"><label>PDF tanda terima sparepart</label>${fileField('tt', 'Upload tanda terima')}</div>
+        <div class="field"><label>Tanggal diterima customer</label><input class="input sm" type="date" data-f="date" value="${today()}" /></div></div>
+        <div class="row"><button class="btn btn-success" data-act="deliverBatch" data-id="${id}" data-bid="${bid}" type="button">${ic('circlecheck', 'sm')}Konfirmasi terkirim</button></div></div>`
+      : wait('Surat Jalan dibuat — menunggu bukti tanda terima sparepart dari customer (Admin-Pengiriman).');
+  }
+  if (r >= 3 && roleIs('Admin-Dokumen')) {
+    h += `<div class="panelbox wide" data-card="sjn_${bid}"><div class="ttl">${ic('pen', 'sm')}Input No. Surat Jalan</div>
+      <div class="row"><input class="input sm" style="max-width:280px" data-f="sjNo" value="${esc(b.SJNo || '')}" placeholder="No. Surat Jalan" autocomplete="off" />
+      <button class="btn btn-ghost btn-sm" data-act="saveSJNo" data-id="${id}" data-bid="${bid}" type="button">${b.SJNo ? 'Perbarui' : 'Simpan'} No. SJ</button></div></div>`;
+  }
+  return h;
+}
+function tabDocs(o) {
+  const s = ostate(o);
+  if (!s.batches.length) return `<div class="empty card"><div class="eico">${ic('qr', 'lg')}</div><b>Belum ada barang yang dikeluarkan</b><span>Batch muncul di sini setelah Warehouse mengeluarkan barang dengan QR.</span></div>`;
+  return `<p class="hint">Alur setiap batch: keluar gudang → validasi Admin-Dokumen (minta Surat Jalan) → Surat Jalan dibuat Admin-Pengiriman → sparepart diterima customer.</p>` +
+    s.batches.map(b => {
+      const r = bRank(b);
+      const fl = bflow([
+        { label: 'Keluar gudang', done: r >= 1, by: b.IssuedBy, at: b.IssuedAt },
+        { label: 'Validasi dokumen', done: r >= 2, by: b.ValidatedBy, at: b.ValidatedAt },
+        { label: 'Surat Jalan', done: r >= 3, by: b.SJBy, at: b.SJAt },
+        { label: 'Terkirim', done: r >= 4, by: b.DeliveredBy, at: b.DeliveredAt }
+      ]);
+      const m = BATCH_META[b.Status] || { tone: 'slate' };
+      return `<div class="card bcard tone-${m.tone}" data-bid="${esc(b.BatchID)}"><div class="bmain"><h4>${esc(b.BatchNo)} ${bBadge(b.Status)}</h4>
+        <div class="sub"><span>${fmtQ(b.TotalQty)} pcs</span>${b.SJNo ? `<span>${ic('file', 'sm')}SJ ${esc(b.SJNo)}</span>` : ''}${b.DeliveredDate ? `<span>${ic('calendar', 'sm')}Diterima ${esc(fmtDate(b.DeliveredDate))}</span>` : ''}${b.InvoiceID ? `<span>${ic('wallet', 'sm')}Invoice diminta</span>` : ''}</div>
+        ${linesHtml(b)}${b.DocNote ? `<p class="hint" style="margin-top:8px">Validasi: ${esc(b.DocNote)}</p>` : ''}</div>${qrBox(b)}
+        <div class="wide">${fl}<div class="docrow">${docLink(b.SJUrl, 'Surat Jalan')}${docLink(b.ReceiptUrl, 'Tanda Terima Sparepart')}</div></div>${batchActions(o, b)}</div>`;
+    }).join('');
+}
+
+/* ---------- Tab: Invoice & Tagihan ---------- */
+function prefillPricing() {
+  document.querySelectorAll('[data-pricing]').forEach(w => {
+    const inv = appData.invoices.find(i => i.InvoiceID === w.dataset.inv); if (!inv) return;
+    const p = w.dataset.pricing;
+    $(p + 'Sub').value = num(inv.Subtotal) || ''; $(p + 'DiscType').value = inv.DiscountType || 'PERCENT'; $(p + 'DiscVal').value = num(inv.DiscountValue);
+    $(p + 'TaxType').value = inv.TaxType || 'PERCENT'; $(p + 'TaxVal').value = num(inv.TaxValue); refreshPricing(p);
+  });
+}
+function invActions(o, s, inv, idx) {
+  const id = esc(o.OrderID), iid = esc(inv.InvoiceID); let h = '';
+  if (inv.Status === 'REQUESTED') {
+    h += roleIs('Accounting')
+      ? `<div class="panelbox wide" data-card="ac_${iid}"><div class="ttl">${ic('wallet', 'sm')}Buat Invoice, Faktur Pajak &amp; Tanda Terima</div>
+        <div class="grid3"><div class="field"><label>PDF Invoice</label>${fileField('inv', 'Upload Invoice')}</div><div class="field"><label>PDF Faktur Pajak</label>${fileField('tax', 'Upload Faktur Pajak')}</div><div class="field"><label>PDF Tanda Terima</label>${fileField('rec', 'Upload Tanda Terima')}</div></div>
+        <div class="lbl">Rincian nilai invoice (terisi dari harga barang pada batch; boleh diubah)</div>
+        <div data-pricing="ac${idx}" data-inv="${iid}">${pricingBox('ac' + idx, false, 11)}</div>
+        <div class="row"><button class="btn btn-primary" data-act="uploadInvoice" data-id="${id}" data-iid="${iid}" data-p="ac${idx}" type="button">${ic('upload', 'sm')}Simpan invoice</button></div></div>`
+      : wait('Menunggu Accounting membuat Invoice, Faktur Pajak & Tanda Terima.');
+  }
+  if (inv.Status === 'CREATED') {
+    h += roleIs('Admin-Dokumen')
+      ? `<div class="panelbox wide" data-card="rd_${iid}"><div class="ttl">${ic('clipboard', 'sm')}Terima dokumen dari Accounting &amp; input nomor</div>
+        <div class="grid3"><div class="field"><label>No. Invoice</label><input class="input sm" data-f="invNo" autocomplete="off" /></div><div class="field"><label>No. Faktur Pajak</label><input class="input sm" data-f="taxNo" autocomplete="off" /></div><div class="field"><label>No. Tanda Terima Invoice</label><input class="input sm" data-f="recNo" autocomplete="off" /></div></div>
+        <div class="row"><button class="btn btn-primary" data-act="receiveDocs" data-id="${id}" data-iid="${iid}" type="button">${ic('check', 'sm')}Dokumen diterima</button></div></div>`
+      : wait('Dokumen sudah dibuat Accounting — menunggu Admin-Dokumen menerima & mencatat nomornya.');
+  }
+  if (inv.Status === 'RECEIVED') {
+    h += roleIs('Admin-Pengiriman')
+      ? `<div class="panelbox wide" data-card="bt_${iid}"><div class="ttl">${ic('truck', 'sm')}Antar tagihan ke customer — upload tanda terima penagihan</div>
+        <div class="grid2"><div class="field"><label>Tanggal customer menerima tagihan${topOf(o) ? ` (acuan jatuh tempo +${topOf(o)} hari)` : ''}</label><input class="input sm" type="date" data-f="recvDate" value="${todayYMD()}" max="${todayYMD()}" /></div>
+        <div class="field"><label>Bukti tanda terima penagihan</label>${fileField('tt', 'Upload tanda terima penagihan')}</div></div>
+        <div class="row"><button class="btn btn-primary" data-act="uploadBillTT" data-id="${id}" data-iid="${iid}" type="button">${ic('upload', 'sm')}Simpan bukti</button></div></div>`
+      : wait('Menunggu Admin-Pengiriman mengantar tagihan dan mengunggah tanda terima penagihan.');
+  }
+  if (inv.Status === 'BILL_DELIVERED') {
+    const ready = finReady(s, inv);
+    const bal = invBalance(o, inv), ded = invDeduct(o, inv);
+    if (isDP(o) && o.DPStatus !== 'PAID') h += wait('DP order ini belum dicatat — catat bukti pembayaran DP terlebih dulu sebelum mengonfirmasi penagihan.');
+    else if (!ready) h += wait('Tagihan sudah diterima customer — menunggu seluruh sparepart pada invoice ini diterima customer sebelum Finance mengonfirmasi.');
+    else if (roleIs('Finance')) {
+      h += `<div class="panelbox wide" data-card="fn_${iid}"><div class="ttl">${ic('wallet', 'sm')}Konfirmasi penagihan</div>
+        <div class="pl" style="margin-bottom:10px"><div><span>Nilai invoice</span><b>${fmtRp(inv.Amount)}</b></div>${ded ? `<div><span>Potongan DP</span><b>− ${fmtRp(ded)}</b></div>` : ''}<div class="t"><span>Yang harus ditagih</span><b>${fmtRp(bal)}</b></div></div>
+        <div class="vopt tone-green"><b>${ic('circlecheck', 'sm')}Customer sudah bayar</b>
+          <div class="field"><label>Bukti transfer (PDF)${bal === 0 ? ' — tidak diperlukan, lunas oleh DP' : ''}</label>${fileField('proof', 'Upload bukti transfer')}</div>
+          <div class="field"><label>Catatan (opsional)</label><input class="input sm" data-f="paidNote" /></div>
+          <div class="row"><button class="btn btn-success" data-act="finPaid" data-id="${id}" data-iid="${iid}" data-bal="${bal}" type="button">${ic('check', 'sm')}Konfirmasi lunas</button></div></div>
+        <div class="vopt tone-amber"><b>${ic('clock', 'sm')}Belum bayar — menunggu pembayaran</b>
+          <div class="field"><label>Catatan (wajib)</label><textarea class="input sm" data-f="waitNote" rows="2" style="min-height:64px" placeholder="mis. menunggu konfirmasi customer, jatuh tempo 30 hari, dll."></textarea></div>
+          <div class="row"><button class="btn btn-warn" data-act="finWait" data-id="${id}" data-iid="${iid}" type="button">${ic('clock', 'sm')}Simpan catatan</button></div></div></div>`;
+    } else h += wait('Siap dikonfirmasi Finance.');
+  }
+  return h;
+}
+function invCard(o, s, inv, idx) {
+  const m = INV_META[inv.Status] || { tone: 'slate', stage: 0 };
+  const st = m.stage;
+  const fl = bflow([
+    { label: 'Diminta', done: st >= 0, by: inv.RequestedBy, at: inv.RequestedAt },
+    { label: 'Invoice dibuat', done: st >= 1, by: inv.CreatedBy, at: inv.CreatedAt },
+    { label: 'Dokumen diterima', done: st >= 2, by: inv.DocsReceivedBy, at: inv.DocsReceivedAt },
+    { label: 'Tagihan diantar', done: st >= 3, by: inv.BillingDeliveredBy, at: inv.BillingDeliveredAt },
+    { label: 'Dibayar', done: st >= 4, by: inv.FinanceBy, at: inv.PaidAt }
+  ]);
+  const bs = invBatches(s, inv);
+  return `<div class="card bcard tone-${m.tone}"><div class="bmain"><h4>${inv.InvoiceNo ? 'Invoice ' + esc(inv.InvoiceNo) : 'Permintaan invoice #' + (idx + 1)} ${iBadge(inv.Status)}</h4>
+    <div class="sub"><span>${ic('qr', 'sm')}${bs.map(b => esc(b.BatchNo)).join(', ') || '—'}</span><span>${ic('wallet', 'sm')}${fmtRp(inv.Amount)}</span>${isDP(o) && inv.Status !== 'REQUESTED' ? `<span>Potongan DP ${fmtRp(invDeduct(o, inv))}</span>` : ''}${inv.Status !== 'REQUESTED' ? `<span><b>Sisa tagihan ${fmtRp(invBalance(o, inv))}</b></span>` : ''}
+      ${dueChip(inv)}${inv.TaxInvoiceNo ? `<span>Faktur Pajak ${esc(inv.TaxInvoiceNo)}</span>` : ''}${inv.ReceiptNo ? `<span>Tanda Terima ${esc(inv.ReceiptNo)}</span>` : ''}</div>
+    ${inv.PaymentStatus === 'WAITING_PAYMENT' && inv.Status !== 'PAID' ? `<div class="noteRev" style="margin-top:10px;padding:9px 12px;border-radius:10px;background:rgba(217,142,0,.12);color:#a96a00;font-size:12.5px;font-weight:600">${ic('clock', 'sm')} Menunggu pembayaran — ${esc(inv.PaymentNote)} <span class="hint">(${esc(inv.FinanceBy)}, ${esc(fmtDT(inv.UpdatedAt))})</span></div>` : ''}
+    ${inv.Status === 'PAID' && inv.PaymentNote ? `<p class="hint" style="margin-top:8px">Catatan Finance: ${esc(inv.PaymentNote)}</p>` : ''}</div>
+    <div style="min-width:240px">${inv.Subtotal !== '' && inv.Subtotal !== undefined ? priceLines(inv, inv.Amount) : ''}</div>
+    <div class="wide">${fl}<div class="docrow">${docLink(inv.InvoiceUrl, 'Invoice')}${docLink(inv.TaxInvoiceUrl, 'Faktur Pajak')}${docLink(inv.ReceiptUrl, 'Tanda Terima Invoice')}${docLink(inv.BillingReceiptUrl, 'Tanda Terima Penagihan')}${docLink(inv.PaymentProofUrl, 'Bukti Transfer', 'wallet')}</div></div>
+    ${o.Status === 'CLOSED' ? '' : invActions(o, s, inv, idx)}</div>`;
+}
+function payPanel(o) {
+  const pi = payInfo(o), dp = isDP(o);
+  let h = `<div class="card sec tone-amber"><h3>${ic('wallet')}Pembayaran: ${dp ? esc(termLabel(o)) : isCredit(o) ? esc(termLabel(o)) + ' — jatuh tempo dihitung dari tagihan diterima customer' : 'COD — dibayar setelah barang dikirim'}</h3>
+    <div class="pl"><div><span>Nilai order</span><b>${fmtRp(o.TotalValue)}</b></div>
+    ${dp ? `<div><span>DP rencana (${esc(termLabel(o))})</span><b>${fmtRp(o.DPAmount)}</b></div><div><span>DP diterima</span><b>${fmtRp(pi.dp)}</b></div>` : ''}
+    <div><span>Dibayar via invoice</span><b>${fmtRp(pi.paidInv)}</b></div><div class="t"><span>Sisa penagihan</span><b>${fmtRp(pi.outstanding)}</b></div></div>`;
+  if (dp && o.DPInvoiceUrl) h += `<div class="docrow" style="margin-top:12px">${docLink(o.DPInvoiceUrl, 'Invoice DP ' + o.DPInvoiceNo)}${o.DPTaxInvoiceUrl ? docLink(o.DPTaxInvoiceUrl, 'Faktur Pajak DP ' + o.DPTaxInvoiceNo) : ''}</div>`;
+  if (dp) {
+    if (o.DPStatus === 'PAID') h += `<div class="docrow" style="margin-top:12px">${docLink(o.DPProofUrl, 'Bukti Pembayaran DP', 'wallet')}<span class="hint">Dicatat ${esc(o.DPPaidBy)} · ${esc(fmtDT(o.DPPaidAt))}${o.DPNote ? ' · ' + esc(o.DPNote) : ''}</span></div>`;
+    else if (!o.DPInvoiceUrl) {
+      if (roleIs('Accounting') && o.Status !== 'PO_QUOT_MISMATCH' && o.Status !== 'CLOSED') {
+        h += `<div class="panelbox" data-card="dpinv" style="margin-top:12px"><div class="ttl">${ic('file', 'sm')}Buat Invoice DP (proforma) &amp; Faktur Pajak DP</div>
+          <div class="grid2"><div class="field"><label>No. Invoice DP</label><input class="input sm" data-f="dpInvNo" autocomplete="off" /></div><div class="field"><label>PDF Invoice DP</label>${fileField('dpInv', 'Upload Invoice DP')}</div></div>
+          <div class="grid2"><div class="field"><label>No. Faktur Pajak DP (bila ada)</label><input class="input sm" data-f="dpTaxNo" autocomplete="off" /></div><div class="field"><label>PDF Faktur Pajak DP (opsional)</label>${fileField('dpTax', 'Upload Faktur Pajak DP')}</div></div>
+          <div class="row"><button class="btn btn-primary" data-act="uploadDPInv" data-id="${esc(o.OrderID)}" type="button">${ic('upload', 'sm')}Simpan Invoice DP</button></div></div>`;
+      } else h += `<div style="margin-top:12px">${wait('Menunggu Accounting membuat Invoice DP ' + fmtRp(o.DPAmount) + ' untuk ditagihkan ke customer.')}</div>`;
+    } else if (roleIs('Finance') && o.Status !== 'PO_QUOT_MISMATCH' && o.Status !== 'CLOSED') {
+      h += `<div class="panelbox" data-card="dp" style="margin-top:12px"><div class="ttl">${ic('wallet', 'sm')}Catat pembayaran DP</div>
+        <div class="grid2"><div class="field"><label>Nominal DP diterima (Rp)</label><input class="input sm" type="number" min="0" step="any" inputmode="decimal" data-f="dpAmt" value="${num(o.DPAmount)}" /></div>
+        <div class="field"><label>Bukti pembayaran DP (PDF)</label>${fileField('dpProof', 'Upload bukti DP')}</div></div>
+        <div class="field"><label>Catatan (opsional)</label><input class="input sm" data-f="dpNote" placeholder="mis. transfer BCA 30 Nov" /></div>
+        <div class="row"><button class="btn btn-success" data-act="recordDP" data-id="${esc(o.OrderID)}" type="button">${ic('check', 'sm')}Simpan DP</button></div></div>`;
+    } else h += `<div style="margin-top:12px">${wait('Menunggu Finance mencatat bukti pembayaran DP.')}</div>`;
+  }
+  const od = overdueInvs(o);
+  if (od.length) h += `<div class="callout tone-red" style="margin-top:12px">${ic('alert')}<div class="body"><b>Tagihan lewat jatuh tempo</b><p>${od.map(i => `${esc(i.InvoiceNo)} — ${fmtRp(invBalance(o, i))}, ${esc(fmtDate(i.DueDate))} (terlambat ${dueInfo(i).late} hari)`).join(' · ')}</p></div></div>`;
+  if (pi.outstanding === 0 && num(o.TotalValue) > 0) h += `<div class="callout tone-green" style="margin-top:12px">${ic('circlecheck')}<div class="body"><b>Lunas — tidak ada penagihan tersisa</b><p>Seluruh nilai order sudah dibayar.</p></div></div>`;
+  return h + '</div>';
+}
+function tabBilling(o) {
+  const s = ostate(o);
+  let h = `<div class="callout tone-slate">${ic('wallet')}<div class="body"><b>${esc(MODE_LABEL[s.mode])}</b><p>${esc(MODE_DESC[s.mode])}</p></div></div>`;
+  h += payPanel(o);
+  const reqBox = (() => {
+    if (!s.reqable.length) {
+      if (s.mode !== 'PARTIAL' && s.invoices.length === 0 && s.batches.length) {
+        const ok = s.batches.filter(b => bRank(b) >= 2).length;
+        return `<p class="hint">Invoice keseluruhan baru bisa diminta setelah semua barang keluar dan semua batch divalidasi (barang keluar ${fmtQ(s.issued)}/${fmtQ(s.total)} · batch tervalidasi ${ok}/${s.batches.length}).</p>`;
+      }
+      return '';
+    }
+    if (!roleIs('Admin-Dokumen')) return wait('Siap diminta oleh Admin-Dokumen: ' + s.reqable.map(b => b.BatchNo).join(', '));
+    return `<div class="card sec tone-amber" data-card="rq"><h3>${ic('wallet')}Minta Invoice, Faktur Pajak &amp; Tanda Terima ke Accounting</h3>
+      ${s.mode === 'PARTIAL'
+        ? `<div class="ulist">${s.reqable.map(b => `<label class="ucheck"><input type="checkbox" value="${esc(b.BatchID)}" data-rq /><span><b>${esc(b.BatchNo)}</b> <em>${fmtQ(b.TotalQty)} pcs${b.SJNo ? ' · SJ ' + esc(b.SJNo) : ''}</em></span></label>`).join('')}</div>`
+        : `<p class="hint">Satu invoice untuk seluruh order: ${s.reqable.map(b => esc(b.BatchNo)).join(', ')}.</p>`}
+      <div class="row" style="margin-top:12px"><button class="btn btn-gold" data-act="requestInvoice" data-id="${esc(o.OrderID)}" type="button">${ic('upload', 'sm')}Minta Invoice</button></div></div>`;
+  })();
+  h += reqBox;
+  h += s.invoices.length ? s.invoices.map((inv, i) => invCard(o, s, inv, i)).join('') : (reqBox ? '' : `<div class="empty card"><div class="eico">${ic('wallet', 'lg')}</div><b>Belum ada invoice</b><span>Admin-Dokumen meminta invoice setelah batch tervalidasi.</span></div>`);
+  return h;
+}
+
+/* ---------- Tab: Riwayat ---------- */
+function tabHistory(o) {
+  const logs = appData.logs.filter(l => l.OrderID === o.OrderID);
+  return `<div class="card sec"><h3>${ic('activity')}Riwayat order <button class="btn btn-ghost btn-sm" style="margin-left:auto" data-act="printHistory" data-id="${esc(o.OrderID)}" type="button">${ic('printer', 'sm')}Cetak</button></h3>
+    ${logs.length ? `<div class="timeline" style="padding:0">${logs.map(l => logItem(l, false)).join('')}</div>` : '<p class="hint">Belum ada riwayat.</p>'}</div>`;
+}
+
+/* ---------- Tab: Super Admin ---------- */
+function tabAdmin(o) {
+  return `<div class="card sec tone-red"><h3>${ic('shield')}Super Admin — ubah data / status</h3><div class="panelbox" data-card="adm">
+    <div class="grid2"><div class="field"><label>Customer</label><input class="input sm" data-f="cust" value="${esc(o.CustomerName)}" /></div><div class="field"><label>No. PO</label><input class="input sm" data-f="po" value="${esc(o.PONo)}" /></div></div>
+    <div class="grid2"><div class="field"><label>Qty Quotation</label><input class="input sm" type="number" step="any" data-f="qq" value="${esc(o.QuotTotalQty)}" /></div>
+    <div class="field"><label>Status</label><select class="select input sm" data-f="status">${STATUS_ORDER.map(s => `<option value="${s}" ${s === o.Status ? 'selected' : ''}>${esc(meta(s).label)}</option>`).join('')}</select></div></div>
+    <div class="field"><label>Catatan / alasan</label><input class="input sm" data-f="reason" value="${esc(o.RevisionReason || '')}" /></div>
+    <p class="hint">Status otomatis dihitung ulang saat ada aktivitas berikutnya pada order ini.</p>
+    <div class="row"><button class="btn btn-primary" data-act="adminSave" data-id="${esc(o.OrderID)}" type="button">Simpan perubahan</button>
+    <button class="btn btn-soft-danger" data-act="deleteOrder" data-id="${esc(o.OrderID)}" type="button">${ic('trash', 'sm')}Hapus order</button></div></div></div>`;
+}
+
+/* ---------- Cetak ---------- */
+const KOP = `<div class="pr-head"><img src="logo.png" alt="" /><div class="kop">
+    <h1>PT. PRIDHANA EKA</h1>
+    <p>JL. CIBADAK NO. 215 BANDUNG 40241 JAWA BARAT INDONESIA</p>
+    <p>Telp. (022) 6031991 / 6011430 Fax. (022) 6034845 E-mail: pridhanaeka@gmail.com</p>
+    <p>NPWP : 01.118.330.8-422.000</p>
+    <p class="kop-sub">Alat Laboratorium - Penelitian &amp; Kimia Analisa</p></div></div>`;
+function startPrint(html) {
+  $('printArea').innerHTML = html;
+  document.body.classList.add('printing');
+  setTimeout(() => window.print(), 150);
+}
+function qrDataUrl(text, size) {
+  const tmp = document.createElement('div'); tmp.style.cssText = 'position:fixed;left:-9999px;top:0';
+  document.body.appendChild(tmp); let img = '';
+  try { new QRCode(tmp, { text, width: size, height: size, correctLevel: QRCode.CorrectLevel.M }); const c = tmp.querySelector('canvas'); img = c ? c.toDataURL('image/png') : ''; } catch (e) {}
+  tmp.remove(); return img;
+}
+function labelHtml(o, b) {
+  const now = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: TZ });
+  return `<div class="lbl-page">${KOP}<h1 class="st-title">LABEL PENGELUARAN SPAREPART</h1><p class="lbl-no mono">${esc(b.BatchNo)}</p>
+    <table class="pr-info"><tr><th>Customer</th><td colspan="3">${esc(o.CustomerName)}</td></tr>
+    <tr><th>No. PO</th><td>${esc(o.PONo)}</td><th>No. Quotation</th><td>${esc(o.QuotNo)}</td></tr>
+    <tr><th>Order ID</th><td>${esc(o.OrderID)}</td><th>ID Batch</th><td class="mono">${esc(b.BatchID)}</td></tr>
+    <tr><th>Dikeluarkan</th><td>${esc(b.IssuedBy)}</td><th>Tanggal</th><td>${esc(fmtDT(b.IssuedAt))}</td></tr></table>
+    <h2>Barang pada batch ini</h2><table class="pr-tbl"><thead><tr><th style="width:6%">No</th><th style="width:22%">Kode Barang</th><th>Uraian</th><th style="width:12%">Qty</th></tr></thead><tbody>
+    ${linesOf(b).map((l, i) => `<tr><td>${i + 1}</td><td>${esc(l.partCode)}</td><td>${esc(l.description)}</td><td>${fmtQ(l.qty)}</td></tr>`).join('')}</tbody></table>
+    <div class="lbl-wrap"><img src="${qrDataUrl(scanLink(b.BatchID), 300)}" alt="QR batch" /><div><b>QR Batch</b><p>Scan QR ini lewat menu <i>Scan QR</i> di aplikasi untuk membuka batch ini — validasi dokumen, surat jalan, dan bukti pengiriman. QR hanya dapat dibuka oleh akun terdaftar.</p></div></div>
+    <p class="pr-foot">Dicetak oleh ${esc(currentUser.fullName)} (${esc(roleLabel(currentUser.role))}) · ${esc(now)}</p></div>`;
+}
+function printHistory(id) {
+  const o = appData.orders.find(x => x.OrderID === id); if (!o) return;
+  const s = ostate(o), logs = appData.logs.filter(l => l.OrderID === id).slice().reverse();
+  const now = new Date().toLocaleString('id-ID', { dateStyle: 'long', timeStyle: 'short', timeZone: TZ });
+  startPrint(`${KOP}<h1 class="st-title" style="font-size:14px">RIWAYAT ORDER SPAREPART</h1>
+    <table class="pr-info"><tr><th>Order ID</th><td>${esc(o.OrderID)}</td><th>Status</th><td>${esc(meta(o.Status).label)}</td></tr>
+    <tr><th>Customer</th><td>${esc(o.CustomerName)}</td><th>Opsi</th><td>${esc(MODE_LABEL[s.mode])}</td></tr>
+    <tr><th>Quotation</th><td>${esc(o.QuotNo)}</td><th>PO</th><td>${esc(o.PONo)}</td></tr><tr><th>Nilai</th><td colspan="3">${fmtRp(o.TotalValue)}</td></tr></table>
+    <h2>Barang</h2><table class="pr-tbl"><thead><tr><th>Kode</th><th>Uraian</th><th>Qty</th><th>Diterima</th><th>Keluar</th><th>Terkirim</th></tr></thead><tbody>
+    ${s.items.map(i => `<tr><td>${esc(i.PartCode)}</td><td>${esc(i.Description)}</td><td>${fmtQ(i.Qty)}</td><td>${fmtQ(i.QtyReceived)}</td><td>${fmtQ(i.QtyIssued)}</td><td>${fmtQ(s.delByItem[i.ItemID] || 0)}</td></tr>`).join('')}</tbody></table>
+    <h2>Riwayat Aktivitas</h2><table class="pr-tbl"><thead><tr><th style="width:17%">Waktu</th><th style="width:20%">Pengguna</th><th style="width:20%">Aksi</th><th>Keterangan</th></tr></thead><tbody>
+    ${logs.length ? logs.map(l => `<tr><td>${esc(fmtDT(l.Timestamp))}</td><td>${esc(l.User)}<br><small>${esc(roleLabel(l.Role))}</small></td><td>${esc(LOG_TITLE[l.Action] || l.Action)}</td><td>${esc(l.Details)}</td></tr>`).join('') : '<tr><td colspan="4">Belum ada riwayat.</td></tr>'}</tbody></table>
+    <p class="pr-foot">Dicetak oleh ${esc(currentUser.fullName)} (${esc(roleLabel(currentUser.role))}) · ${esc(now)}</p>`);
+}
+
+/* ============ Form Input Quotation & PO ============ */
+const fileHost = (id, name) => { $(id).innerHTML = fileField(name, 'Pilih PDF'); };
+function openCreate() {
+  $('createOrderForm').reset();
+  fileHost('coQuotFileHost', 'quot'); fileHost('coPoFileHost', 'po');
+  hydrateIcons($('modalCreate'));
+  $('itemRows').innerHTML = ''; addItem();
+  $('modeBox').innerHTML = Object.keys(MODE_LABEL).map((k, i) => `<label class="radio"><input type="radio" name="coMode" value="${k}" ${i === 0 ? 'checked' : ''} /><div><b>${esc(MODE_LABEL[k])}</b><span>${esc(MODE_DESC[k])}</span></div></label>`).join('');
+  $('createError').hidden = true;
+  updateCreateHints();
+  $('modalCreate').classList.add('open'); lockBody();
+  setTimeout(() => $('coCustomer').focus(), 50);
+}
+function closeCreate() { $('modalCreate').classList.remove('open'); lockBody(); }
+function addItem() {
+  const box = $('itemRows'); const n = box.children.length + 1;
+  const d = document.createElement('div'); d.className = 'item-row';
+  d.innerHTML = `<span class="n">${n}</span>
+    <input class="input sm ir-code" placeholder="Kode barang" autocapitalize="characters" autocomplete="off" aria-label="Kode barang" />
+    <input class="input sm ir-desc" placeholder="Uraian barang" autocomplete="off" aria-label="Uraian" />
+    <input class="input sm ir-qty" type="number" min="0" step="any" inputmode="decimal" placeholder="Qty" aria-label="Qty" />
+    <div class="money"><span>Rp</span><input class="input sm ir-price" type="number" min="0" step="any" inputmode="decimal" placeholder="@ Harga" aria-label="Harga satuan" /></div>
+    <div class="ir-tot">Rp 0</div>
+    <button type="button" class="btn btn-soft-danger btn-icon btn-sm" data-act="rmItem" aria-label="Hapus baris">${ic('x', 'sm')}</button>`;
+  box.appendChild(d); updateCreateHints();
+}
+function renumberItems() { [...$('itemRows').children].forEach((r, i) => { r.querySelector('.n').textContent = i + 1; }); }
+function readItems() {
+  return [...document.querySelectorAll('#itemRows .item-row')].map(r => ({
+    partCode: r.querySelector('.ir-code').value.trim(), description: r.querySelector('.ir-desc').value.trim(),
+    qty: num(r.querySelector('.ir-qty').value), price: num(r.querySelector('.ir-price').value)
+  }));
+}
+function updateCreateHints() {
+  const rows = [...document.querySelectorAll('#itemRows .item-row')];
+  let sub = 0, qty = 0;
+  rows.forEach(r => {
+    const q = num(r.querySelector('.ir-qty').value), p = num(r.querySelector('.ir-price').value);
+    r.querySelector('.ir-tot').textContent = fmtRp(q * p); sub += q * p; qty += q;
+  });
+  qty = r2(qty);
+  $('coPoQty').value = qty ? fmtQ(qty) : '';
+  $('coSub').value = sub || '';
+  refreshPricing('co');
+  const pr = refreshPricing('co'), totalVal = pr ? pr.total : 0;
+  const isDp = (document.querySelector('input[name="coPay"]:checked') || {}).value === 'DP';
+  const payV = (document.querySelector('input[name="coPay"]:checked') || {}).value || 'COD';
+  $('dpBox').hidden = !isDp;
+  $('topBox').hidden = payV === 'COD';
+  $('coTopLbl').textContent = payV === 'DP' ? 'Tempo sisa pembayaran setelah DP (hari, 0 = COD)' : 'Tempo pembayaran / TOP (hari, dihitung dari tagihan diterima customer)';
+  if (payV === 'CREDIT') { const tp = num($('coTop').value); $('dpCalc').innerHTML = tp ? `Tagihan jatuh tempo <b>${fmtQ(tp)} hari</b> setelah invoice diterima customer. Total <b>${fmtRp(totalVal)}</b>.` : 'Isi tempo pembayaran (hari).'; }
+  if (isDp) {
+    const t = $('coDpType').value, v = num($('coDpVal').value);
+    const amt = t === 'PERCENT' ? r2(totalVal * v / 100) : v;
+    $('dpCalc').innerHTML = v ? `DP <b>${fmtRp(amt)}</b>${t === 'PERCENT' ? ` (${fmtQ(v)}% dari ${fmtRp(totalVal)})` : ''} · sisa penagihan <b>${fmtRp(Math.max(0, totalVal - amt))}</b>${num($('coTop').value) ? ` (tempo ${fmtQ(num($('coTop').value))} hari)` : ' (COD)'}${amt > totalVal ? ' <span style="color:#c23a32">— melebihi total nilai!</span>' : ''}` : 'Isi nilai DP.';
+  } else if (payV === 'COD') $('dpCalc').textContent = '';
+  const q = num($('coQuotQty').value), flag = $('qtyFlag');
+  if (q && qty && q !== qty) { flag.querySelector('span').innerHTML = `<b>Qty berbeda:</b> Quotation ${fmtQ(q)} ≠ Total PO ${fmtQ(qty)}. Order akan ditahan sampai Sales mengonfirmasi.`; flag.classList.add('show'); }
+  else flag.classList.remove('show');
+  const multi = rows.length > 1 || qty > 1;
+  $('modeBox').parentElement.style.display = '';
+  document.querySelectorAll('#modeBox input').forEach(i => { if (i.value !== 'FULL') { i.disabled = !multi; i.closest('.radio').style.opacity = multi ? '' : '.5'; } });
+  if (!multi) { const f = document.querySelector('#modeBox input[value="FULL"]'); if (f) f.checked = true; }
+  const mode = (document.querySelector('#modeBox input:checked') || {}).value || 'FULL';
+  $('modeHint').textContent = multi ? '' : 'Opsi kirim sebagian tersedia bila ada lebih dari satu barang / Qty > 1.';
+  void mode;
+}
+$('createOrderForm').onsubmit = async e => {
+  e.preventDefault();
+  const err = $('createError'); err.hidden = true;
+  const fail = m => { err.querySelector('span').textContent = m; err.hidden = false; err.scrollIntoView({ block: 'nearest' }); };
+  const v = id => $(id).value.trim();
+  if (!v('coCustomer')) return fail('Nama customer wajib diisi.');
+  if (!v('coQuotNo') || !v('coPoNo')) return fail('No. Quotation dan No. PO wajib diisi.');
+  if (num(v('coQuotQty')) <= 0) return fail('Total Qty Quotation wajib diisi.');
+  const qf = $('coQuotFileHost').querySelector('input').files[0], pf = $('coPoFileHost').querySelector('input').files[0];
+  if (!qf || !pf) return fail('PDF Quotation dan PDF PO wajib diunggah.');
+  const items = readItems();
+  for (let i = 0; i < items.length; i++) {
+    if (!items[i].partCode) return fail(`Kode Barang baris ${i + 1} wajib diisi.`);
+    if (!(items[i].qty > 0)) return fail(`Qty baris ${i + 1} harus lebih dari 0.`);
+  }
+  const payTerm = (document.querySelector('input[name="coPay"]:checked') || {}).value || 'COD';
+  if (payTerm === 'DP') {
+    const dv = num($('coDpVal').value);
+    if (!(dv > 0)) return fail('Nilai DP wajib diisi.');
+    if ($('coDpType').value === 'PERCENT' && dv > 100) return fail('DP persen tidak boleh lebih dari 100%.');
+  }
+  if (payTerm === 'CREDIT' && !(num($('coTop').value) >= 1)) return fail('Tempo pembayaran (TOP) kredit wajib diisi dalam hari.');
+  if (num($('coTop').value) > 365) return fail('Tempo pembayaran maksimal 365 hari.');
+  const btn = $('btnSubmitOrder'); btn.disabled = true; btn.classList.add('busy');
+  try {
+    const [quotFileBase64, poFileBase64] = await Promise.all([readFile(qf), readFile(pf)]);
+    const res = await apiCall({
+      action: 'createOrder', customerName: v('coCustomer'), quotNo: v('coQuotNo'), quotTotalQty: v('coQuotQty'), quotFileBase64,
+      poNo: v('coPoNo'), poFileBase64, items, notes: v('coNotes'),
+      discountType: $('coDiscType').value, discountValue: $('coDiscVal').value, taxType: $('coTaxType').value, taxValue: $('coTaxVal').value,
+      billingMode: (document.querySelector('#modeBox input:checked') || {}).value || 'FULL',
+      paymentTerm: payTerm, dpType: $('coDpType').value, dpValue: $('coDpVal').value, topDays: payTerm === 'COD' ? 0 : $('coTop').value
+    });
+    closeCreate();
+    toast(res.status === 'PO_QUOT_MISMATCH' ? `Order ${res.orderId} dibuat — Qty tidak sesuai, perlu konfirmasi.` : `Order ${res.orderId} berhasil dibuat.`, res.status === 'PO_QUOT_MISMATCH' ? 'info' : 'ok');
+    setView('orders'); F = { group: 'ALL', status: 'ALL', q: '' }; $('searchInput').value = '';
+    await loadDashboard(true);
+  } catch (ex) { if (ex.code !== 'SESSION_EXPIRED') fail(ex.message); }
+  finally { btn.disabled = false; btn.classList.remove('busy'); }
+};
+
+
+/* ============ Scan QR: pembacaan kode ============ */
+function parseScanCode(t) {
+  t = String(t || '').trim(); if (!t) return '';
+  try { const u = new URL(t); const v = u.searchParams.get('b'); if (v) return v; } catch (e) {}
+  const m = t.match(/[?&]b=([^&#\s]+)/); if (m) return decodeURIComponent(m[1]);
+  return t;
+}
+function openByCode(raw) {
+  const id = parseScanCode(raw); if (!id) return false;
+  if (!findBatch(id)) { toast(`Batch "${id}" tidak ditemukan.`, 'error'); return false; }
+  closeScan(); return openBatchByCode(id);
+}
+
+let scanStream_unused;
+function loadJsQR() {
+  if (window.jsQR) return Promise.resolve(window.jsQR);
+  const urls = ['https://cdnjs.cloudflare.com/ajax/libs/jsQR/1.4.0/jsQR.min.js', 'https://cdn.jsdelivr.net/npm/jsqr@1.4.0/dist/jsQR.js'];
+  return new Promise((res, rej) => {
+    const next = i => { if (i >= urls.length) return rej(new Error('lib')); const sc = document.createElement('script'); sc.src = urls[i]; sc.onload = () => window.jsQR ? res(window.jsQR) : next(i + 1); sc.onerror = () => next(i + 1); document.head.appendChild(sc); };
+    next(0);
+  });
+}
+function scanMsg(t) { $('scanMsg').textContent = t; }
+function openScan() { $('modalScan').classList.add('open'); hydrateIcons($('modalScan')); lockBody(); $('scanCode').value = ''; startScan(); }
+function closeScan() { stopScan(); $('modalScan').classList.remove('open'); lockBody(); }
+function stopScan() {
+  clearTimeout(scanTimer); scanTimer = null;
+  if (scanStream) { scanStream.getTracks().forEach(t => t.stop()); scanStream = null; }
+  const v = $('scanVideo'); try { v.pause(); v.srcObject = null; } catch (e) {}
+}
+async function startScan() {
+  stopScan(); scanMsg('Menyiapkan kamera…');
+  if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) { scanMsg('Kamera tidak tersedia di perangkat/browser ini. Tempel kode QR di bawah.'); return; }
+  try {
+    scanStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+  } catch (e) { scanMsg('Kamera tidak dapat diakses (izin ditolak / tidak ada kamera). Tempel kode QR di bawah.'); return; }
+  if (!$('modalScan').classList.contains('open')) { stopScan(); return; }
+  const v = $('scanVideo'); v.srcObject = scanStream; try { await v.play(); } catch (e) {}
+  scanMsg('Arahkan QR ke dalam bingkai');
+  let det = null;
+  if ('BarcodeDetector' in window) { try { det = new BarcodeDetector({ formats: ['qr_code'] }); } catch (e) {} }
+  let jq = null;
+  if (!det) { try { jq = await loadJsQR(); } catch (e) { scanMsg('Pemindai tidak dapat dimuat (offline?). Tempel kode QR di bawah.'); return; } }
+  const cv = document.createElement('canvas'), cx = cv.getContext('2d', { willReadFrequently: true });
+  const tick = async () => {
+    if (!scanStream) return;
+    if (!scanBusy && v.readyState >= 2 && v.videoWidth) {
+      scanBusy = true;
+      try {
+        let text = '';
+        if (det) { const r = await det.detect(v); if (r.length) text = r[0].rawValue; }
+        else {
+          const k = Math.min(1, 640 / v.videoWidth); cv.width = v.videoWidth * k; cv.height = v.videoHeight * k;
+          cx.drawImage(v, 0, 0, cv.width, cv.height);
+          const r = jq(cx.getImageData(0, 0, cv.width, cv.height).data, cv.width, cv.height, { inversionAttempts: 'dontInvert' });
+          if (r) text = r.data;
+        }
+        if (text && openByCode(text)) { scanBusy = false; return; }
+      } catch (e) {}
+      scanBusy = false;
+    }
+    scanTimer = setTimeout(tick, 200);
+  };
+  tick();
+}
+async function scanFromImage(file) {
+  if (!file) return;
+  try {
+    const bmp = await createImageBitmap(file);
+    let text = '';
+    if ('BarcodeDetector' in window) { try { const r = await new BarcodeDetector({ formats: ['qr_code'] }).detect(bmp); if (r.length) text = r[0].rawValue; } catch (e) {} }
+    if (!text) {
+      const jq = await loadJsQR(); const c = document.createElement('canvas'); c.width = bmp.width; c.height = bmp.height;
+      const x = c.getContext('2d'); x.drawImage(bmp, 0, 0); const r = jq(x.getImageData(0, 0, c.width, c.height).data, c.width, c.height); if (r) text = r.data;
+    }
+    if (!text) return toast('QR tidak terbaca pada gambar tersebut.', 'error');
+    openByCode(text);
+  } catch (e) { toast('Gambar tidak dapat dibaca.', 'error'); }
+}
+
+window.addEventListener('afterprint', () => document.body.classList.remove('printing'));
+
+/* ============ Aksi ============ */
+async function afterAction(msg) {
+  toast(msg, 'ok');
+  await loadDashboard(true);
+}
+function collectLines(c) {
+  const out = [];
+  c.querySelectorAll('[data-item]').forEach(i => {
+    const q = num(i.value); if (q <= 0) return;
+    if (q > num(i.dataset.max) + 1e-9) throw new Error(`Qty melebihi batas (${fmtQ(i.dataset.max)}).`);
+    out.push({ itemId: i.dataset.item, qty: q });
+  });
+  return out;
+}
+const needFile = (c, n, msg) => { const f = fld(c, n) && fld(c, n).files[0]; if (!f) throw new Error(msg); return f; };
+
+const ACT = {
+  nav(el) {
+    const v = el.dataset.view;
+    if (v === 'activity' || v === 'stock') { setView(v); closeSidebar(); closeDrawer(); return; }
+    F = { group: el.dataset.group || 'ALL', status: 'ALL', q: F.q };
+    setView('orders'); renderAll(); closeSidebar(); closeDrawer();
+  },
+  kpi(el) { F = { ...F, group: el.dataset.k, status: 'ALL' }; renderAll(); },
+  statusFilter(el) { F = { ...F, status: F.status === el.dataset.s ? 'ALL' : el.dataset.s, group: 'ALL' }; renderAll(); },
+  clearFilter(el) { F[el.dataset.k] = 'ALL'; renderAll(); },
+  refresh(el) { run(el, async () => { await loadDashboard(); toast('Data diperbarui.', 'ok'); }); },
+  theme() { setTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark'); },
+  logout() { logout(); },
+  openSidebar() { $('sidebar').classList.add('open'); $('scrim').classList.add('show'); },
+  closeSidebar() { closeSidebar(); },
+  openCreate() { openCreate(); }, closeCreate() { closeCreate(); },
+  addItem() { addItem(); },
+  rmItem(el) { const rows = $('itemRows'); if (rows.children.length <= 1) return toast('Minimal satu baris barang.', 'error'); el.closest('.item-row').remove(); renumberItems(); updateCreateHints(); },
+  open(el) { openOrder(el.dataset.id); },
+  openTabOrder(el) { openOrder(el.dataset.id, el.dataset.tab); },
+  openBatch(el) { openOrder(el.dataset.order, roleIs('Warehause') && !isSuper() ? 'gudang' : 'docs', el.dataset.bid); },
+  closeDrawer() { closeDrawer(); },
+  tab(el) { openTab = el.dataset.k; renderDetail(false); },
+  install() { installApp(); }, closeInstall() { $('modalInstall').classList.remove('open'); lockBody(); },
+  openScan() { openScan(); }, closeScan() { closeScan(); }, scanRestart() { startScan(); },
+  scanCodeGo() { openByCode($('scanCode').value); },
+
+  verifyQuot(el) { run(el, async () => { await apiCall({ action: 'verifyQuotPO', orderId: el.dataset.id }); await afterAction('Qty dikonfirmasi. Order dilanjutkan ke gudang.'); }); },
+
+  fillAll(el) { const c = card(el); c.querySelectorAll('[data-item]:not([readonly])').forEach(i => { i.value = i.dataset.max; }); },
+  recvGoods(el) {
+    run(el, async () => {
+      const c = card(el), lines = collectLines(c);
+      if (!lines.length) throw new Error('Isi qty barang yang diterima.');
+      const dnBase64 = await readFile(needFile(c, 'dn', 'Bukti Delivery Note wajib diunggah.'), { images: true });
+      await apiCall({ action: 'receiveGoods', orderId: el.dataset.id, lines, dnNo: fval(c, 'dnNo'), dnBase64, note: fval(c, 'note') });
+      await afterAction('Penerimaan barang tersimpan. Delivery Note diarsipkan.');
+    });
+  },
+  issueGoods(el) {
+    run(el, async () => {
+      const c = card(el), lines = collectLines(c);
+      if (!lines.length) throw new Error('Isi qty barang yang dikeluarkan.');
+      const res = await apiCall({ action: 'issueGoods', orderId: el.dataset.id, lines, note: fval(c, 'note') });
+      focusBid = res.batchId;
+      await afterAction(`Batch ${res.batchNo} dibuat. Cetak label QR dan tempelkan pada paket.`);
+    });
+  },
+  printLabel(el) {
+    const o = appData.orders.find(x => x.OrderID === el.dataset.id), b = appData.batches.find(x => x.BatchID === el.dataset.bid);
+    if (!o || !b) return;
+    startPrint(labelHtml(o, b));
+  },
+  dlQR(el) {
+    const c = document.querySelector(`[id="qr_${CSS.escape(el.dataset.bid)}"] canvas`);
+    if (!c) return toast('QR belum siap.', 'error');
+    const a = document.createElement('a'); a.download = `QR_${el.dataset.bid}.png`; a.href = c.toDataURL('image/png'); a.click();
+  },
+
+  validateBatch(el) {
+    run(el, async () => {
+      await apiCall({ action: 'validateBatch', orderId: el.dataset.id, batchId: el.dataset.bid, note: fval(card(el), 'note') });
+      await afterAction('Batch tervalidasi. Surat Jalan diminta ke Admin-Pengiriman.');
+    });
+  },
+  createSJ(el) {
+    run(el, async () => {
+      const c = card(el);
+      const sjBase64 = await readFile(needFile(c, 'sj', 'PDF Surat Jalan wajib diunggah.'));
+      await apiCall({ action: 'createSJ', orderId: el.dataset.id, batchId: el.dataset.bid, sjBase64, sjNo: fval(c, 'sjNo') });
+      await afterAction('Surat Jalan tersimpan.');
+    });
+  },
+  saveSJNo(el) {
+    run(el, async () => {
+      await apiCall({ action: 'registerSJ', orderId: el.dataset.id, batchId: el.dataset.bid, sjNo: fval(card(el), 'sjNo') });
+      await afterAction('No. Surat Jalan tersimpan.');
+    });
+  },
+  deliverBatch(el) {
+    run(el, async () => {
+      const c = card(el);
+      const receiptBase64 = await readFile(needFile(c, 'tt', 'PDF tanda terima sparepart wajib diunggah.'));
+      await apiCall({ action: 'deliverBatch', orderId: el.dataset.id, batchId: el.dataset.bid, receiptBase64, deliveredDate: fval(c, 'date') });
+      await afterAction('Sparepart terkirim. Bukti tanda terima tersimpan.');
+    });
+  },
+
+  requestInvoice(el) {
+    run(el, async () => {
+      const c = card(el), o = appData.orders.find(x => x.OrderID === el.dataset.id);
+      let batchIds = [...c.querySelectorAll('[data-rq]:checked')].map(i => i.value);
+      if (o && (o.BillingMode || 'FULL') === 'PARTIAL' && !batchIds.length) throw new Error('Pilih minimal satu batch.');
+      await apiCall({ action: 'requestInvoice', orderId: el.dataset.id, batchIds });
+      await afterAction('Permintaan Invoice terkirim ke Accounting.');
+    });
+  },
+  uploadInvoice(el) {
+    run(el, async () => {
+      const c = card(el);
+      const [invoiceBase64, taxBase64, receiptBase64] = await Promise.all([
+        readFile(needFile(c, 'inv', 'PDF Invoice wajib diunggah.')), readFile(needFile(c, 'tax', 'PDF Faktur Pajak wajib diunggah.')), readFile(needFile(c, 'rec', 'PDF Tanda Terima wajib diunggah.'))]);
+      const p = readPricing(el.dataset.p);
+      await apiCall({ action: 'uploadInvoiceDocs', orderId: el.dataset.id, invoiceId: el.dataset.iid, invoiceBase64, taxBase64, receiptBase64, ...p });
+      await afterAction('Invoice, Faktur Pajak & Tanda Terima tersimpan. Menunggu Admin-Dokumen.');
+    });
+  },
+  receiveDocs(el) {
+    run(el, async () => {
+      const c = card(el);
+      await apiCall({ action: 'receiveInvoiceDocs', orderId: el.dataset.id, invoiceId: el.dataset.iid, invoiceNo: fval(c, 'invNo'), taxInvoiceNo: fval(c, 'taxNo'), receiptNo: fval(c, 'recNo') });
+      await afterAction('Dokumen diterima dan nomor dicatat. Siap diantar ke customer.');
+    });
+  },
+  uploadBillTT(el) {
+    run(el, async () => {
+      const receiptBase64 = await readFile(needFile(card(el), 'tt', 'Bukti tanda terima penagihan wajib diunggah.'));
+      await apiCall({ action: 'uploadBillingReceipt', orderId: el.dataset.id, invoiceId: el.dataset.iid, receiptBase64, receivedDate: fval(card(el), 'recvDate') });
+      await afterAction('Tanda terima penagihan tersimpan. Jatuh tempo dihitung dari tanggal tagihan diterima.');
+    });
+  },
+  finPaid(el) {
+    run(el, async () => {
+      const c = card(el);
+      const pf = fld(c, 'proof') && fld(c, 'proof').files[0];
+      if (num(el.dataset.bal) > 0 && !pf) throw new Error('Bukti transfer (PDF) wajib diunggah.');
+      const paymentProofBase64 = pf ? await readFile(pf) : '';
+      await apiCall({ action: 'financeAction', orderId: el.dataset.id, invoiceId: el.dataset.iid, decision: 'PAID_CLOSE', paymentProofBase64, note: fval(c, 'paidNote') });
+      await afterAction('Pembayaran dikonfirmasi. Bukti transfer tersimpan.');
+    });
+  },
+  finWait(el) {
+    run(el, async () => {
+      const note = fval(card(el), 'waitNote'); if (!note) throw new Error('Catatan wajib diisi.');
+      await apiCall({ action: 'financeAction', orderId: el.dataset.id, invoiceId: el.dataset.iid, decision: 'WAIT_PAYMENT', note });
+      await afterAction('Catatan menunggu pembayaran disimpan.');
+    });
+  },
+
+  recordDP(el) {
+    run(el, async () => {
+      const c = card(el);
+      const proofBase64 = await readFile(needFile(c, 'dpProof', 'Bukti pembayaran DP wajib diunggah.'));
+      await apiCall({ action: 'recordDP', orderId: el.dataset.id, amount: fval(c, 'dpAmt'), proofBase64, note: fval(c, 'dpNote') });
+      await afterAction('DP dicatat. Sisa pembayaran tampil di penagihan.');
+    });
+  },
+  uploadDPInv(el) {
+    run(el, async () => {
+      const c = card(el);
+      const invoiceBase64 = await readFile(needFile(c, 'dpInv', 'PDF Invoice DP wajib diunggah.'));
+      const tf = fld(c, 'dpTax') && fld(c, 'dpTax').files[0];
+      const taxBase64 = tf ? await readFile(tf) : '';
+      if (!fval(c, 'dpInvNo')) throw new Error('No. Invoice DP wajib diisi.');
+      await apiCall({ action: 'uploadDPInvoice', orderId: el.dataset.id, invoiceNo: fval(c, 'dpInvNo'), invoiceBase64, taxNo: fval(c, 'dpTaxNo'), taxBase64 });
+      await afterAction('Invoice DP tersimpan. Finance dapat mencatat pembayaran DP setelah customer membayar.');
+    });
+  },
+  approveRelease(el) {
+    run(el, async () => {
+      const note = fval(card(el), 'relNote'); if (!note) throw new Error('Alasan persetujuan wajib diisi.');
+      await apiCall({ action: 'approveRelease', orderId: el.dataset.id, note });
+      await afterAction('Pengeluaran barang disetujui. Warehouse dapat mengeluarkan barang.');
+    });
+  },
+  printHistory(el) { printHistory(el.dataset.id); },
+  adminSave(el) {
+    run(el, async () => {
+      const c = card(el);
+      await apiCall({ action: 'adminEditOrder', orderId: el.dataset.id, customerName: fval(c, 'cust'), poNo: fval(c, 'po'), quotTotalQty: fval(c, 'qq'), status: fval(c, 'status'), revisionReason: fval(c, 'reason') });
+      await afterAction('Perubahan Super Admin disimpan.');
+    });
+  },
+  deleteOrder(el) {
+    run(el, async () => {
+      const id = el.dataset.id;
+      const c = await confirmDialog({ title: `Hapus order ${id}?`, message: 'Order beserta seluruh barang, batch dan invoice akan dihapus permanen dan tidak bisa dikembalikan.', yes: 'Hapus permanen', checkbox: 'Pindahkan juga folder arsip Google Drive ke Trash' });
+      if (!c) return;
+      await apiCall({ action: 'adminDeleteOrder', orderId: id, moveFolderToTrash: c.checked });
+      if (openId === id) closeDrawer();
+      await afterAction(`Order ${id} berhasil dihapus.`);
+    });
+  }
+};
+function closeSidebar() { $('sidebar').classList.remove('open'); $('scrim').classList.remove('show'); }
+
+/* ============ Event wiring ============ */
+document.addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  if (!el) return;
+  const fn = ACT[el.dataset.act];
+  if (fn) fn(el, e);
+});
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    if ($('modalConfirm').classList.contains('open')) { $('cfNo').click(); return; }
+    if ($('modalScan').classList.contains('open')) { closeScan(); return; }
+    if ($('modalInstall').classList.contains('open')) { ACT.closeInstall(); return; }
+    if ($('modalCreate').classList.contains('open')) { closeCreate(); return; }
+    if ($('drawer').classList.contains('open')) { closeDrawer(); return; }
+    closeSidebar();
+  }
+  if ((e.key === 'Enter' || e.key === ' ') && e.target.classList && e.target.classList.contains('orow')) { e.preventDefault(); openOrder(e.target.dataset.id); }
+});
+document.addEventListener('change', e => {
+  const inp = e.target;
+  if (inp.type === 'file' && inp.closest('.file')) {
+    const box = inp.closest('.file'), em = box.querySelector('em');
+    if (inp.files[0]) { em.textContent = inp.files[0].name; box.classList.add('has'); }
+    else { em.textContent = inp.dataset.ph || 'Pilih file PDF…'; box.classList.remove('has'); }
+  }
+  if (inp.classList && inp.classList.contains('vchk')) {
+    const c = card(inp); const btn = c && c.querySelector('[data-act="validateBatch"]');
+    if (btn) btn.disabled = ![...c.querySelectorAll('.vchk')].every(x => x.checked);
+  }
+});
+let st_;
+$('searchInput').addEventListener('input', e => { clearTimeout(st_); st_ = setTimeout(() => { F.q = e.target.value; if (view === 'orders') renderOrders(); }, 120); });
+$('searchInput').addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  const b = findBatch(parseScanCode(e.target.value));
+  if (b) { e.preventDefault(); openBatchByCode(b.BatchID); }
+});
+$('stockSearch').addEventListener('input', () => renderStock());
+['coQuotQty'].forEach(id => $(id).addEventListener('input', updateCreateHints));
+$('itemRows').addEventListener('input', updateCreateHints);
+document.querySelectorAll('input[name="coPay"]').forEach(r => r.addEventListener('change', updateCreateHints));
+['coDpType', 'coDpVal', 'coTop'].forEach(id => ['input', 'change'].forEach(ev => $(id).addEventListener(ev, updateCreateHints)));
+['input', 'change'].forEach(ev => document.addEventListener(ev, e => {
+  const box = e.target.closest && e.target.closest('.pbox'); if (!box) return;
+  refreshPricing(box.dataset.p);
+}));
+$('modalCreate').addEventListener('mousedown', e => { if (e.target === $('modalCreate')) closeCreate(); });
+$('modalScan').addEventListener('mousedown', e => { if (e.target === $('modalScan')) closeScan(); });
+$('scanCode').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); openByCode($('scanCode').value); } });
+$('scanImg').addEventListener('change', e => { const f = e.target.files[0]; e.target.value = ''; scanFromImage(f); });
+$('modalInstall').addEventListener('mousedown', e => { if (e.target === $('modalInstall')) ACT.closeInstall(); });
+$('modalConfirm').addEventListener('mousedown', e => { if (e.target === $('modalConfirm')) $('cfNo').click(); });
+
+/* ============ Init ============ */
+showScanNotice();
+$('coPricing').innerHTML = pricingBox('co', true, 11);
+refreshPricing('co');
+hydrateIcons();
+if (currentUser) showApp();
+
+
+/* =====================  PWA: pasang aplikasi & service worker  ===================== */
+let deferredInstall = null;
+const isStandalone = () => matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iphone|ipad|ipod/i.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+function syncInstallButtons() {
+  const show = !isStandalone();
+  ['installLogin', 'navInstall'].forEach(id => { const el = $(id); if (el) el.hidden = !show; });
+}
+window.addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferredInstall = e; syncInstallButtons(); });
+window.addEventListener('appinstalled', () => { deferredInstall = null; syncInstallButtons(); toast('Aplikasi berhasil dipasang.', 'ok'); });
+async function installApp() {
+  if (deferredInstall) {                       // Android / desktop Chrome & Edge: dialog bawaan
+    deferredInstall.prompt();
+    try { await deferredInstall.userChoice; } catch (e) {}
+    deferredInstall = null; syncInstallButtons(); return;
+  }
+  const ios = isIOS();
+  $('platIos').classList.toggle('hl', ios); $('platAndroid').classList.toggle('hl', !ios && /android/i.test(navigator.userAgent));
+  $('btnNativeInstall').hidden = true;
+  $('modalInstall').classList.add('open'); lockBody();
+}
+syncInstallButtons();
+matchMedia('(display-mode: standalone)').addEventListener && matchMedia('(display-mode: standalone)').addEventListener('change', syncInstallButtons);
+
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  window.addEventListener('load', () => { navigator.serviceWorker.register('sw.js').catch(() => {}); });
+}
+/* Penanda offline */
+function syncOnline() {
+  let bar = document.getElementById('offlineBar');
+  if (!navigator.onLine && !bar) { bar = document.createElement('div'); bar.id = 'offlineBar'; bar.className = 'offline-bar'; bar.textContent = 'Anda sedang offline — data tidak dapat diperbarui.'; document.body.appendChild(bar); }
+  else if (navigator.onLine && bar) { bar.remove(); if (currentUser) loadDashboard(true); }
+}
+window.addEventListener('online', syncOnline); window.addEventListener('offline', syncOnline); syncOnline();
+</script>
+</body>
+</html>
